@@ -1,0 +1,1990 @@
+<!DOCTYPE html>
+
+<html lang="en" data-content_root="./">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta content="Measured with bench/bench_conv (Release build, single thread, best of 9 runs, 12-bit signed samples in 16-bit little-endian storage, COLUMNS layout). Date: 2026-11-15." name="description" />
+
+    <title>Benchmarks &#8212; libiio-conv</title>
+    <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=8e8a900e" />
+    <link rel="stylesheet" type="text/css" href="_static/app.min.css?v=7db40558" />
+    <script async="async" src="_static/app.umd.js?v=2fe15c61"></script>
+    <link rel="index" title="Index" href="genindex.html" />
+    <link rel="search" title="Search" href="search.html" />
+    <link rel="prev" title="MATLAB bindings for libiio v1" href="matlab.html" />
+   
+  
+  
+  
+  <meta name="repository" content="libiio-conv">
+  <meta name="version" content="">
+  
+    <meta name="page_source_suffix" content=".md">
+  
+  
+  
+
+
+<style>
+  body {
+    
+  }
+
+  body.dark {
+    
+  }
+
+  @media (prefers-color-scheme: dark) {
+    body:not(.light) {
+      
+    }
+  }
+</style>
+  </head>
+  
+    <body>
+  
+  <input type="checkbox" id="input-show-toc">
+  <input type="checkbox" id="input-show-localtoc">
+  <input type="checkbox" id="input-show-repotoc">
+
+  
+  <div class="search-area">
+    <form action="" method="get">
+      <input type="text" name="q" aria-labelledby="search-documentation" value="" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" role="search" placeholder="Search"/>
+      <button class="icon"></button>
+    </form>
+  </div>
+  
+
+  <header>
+    <div id="left">
+      <label id="show-sidebar" class="icon" for="input-show-toc" title="Show/hide index"></label>
+    </div>
+    <div id="right">
+      <span>
+        <a id="logo-org" href="https://developer.analog.com/" aria-label="Analog Devices Inc. landing page"></a>
+        <div class="vertical-divider"></div>
+        
+        <label id="show-repotoc" for="input-show-repotoc" title="Show/hide docs">Documentation</label>
+        
+        <a id="logo" href="index.html">
+          <div>libiio-conv</div>
+        </a>
+      </span>
+      <span class="reverse">
+        <label id="show-localtoc" class="icon" for="input-show-localtoc" title="Show/hide contents"></label>
+      </span>
+    </div>
+  </header>
+
+
+  <div class="repotoc-tree overlay">
+    <root/>
+
+  </div>
+    <div class="localtoc">
+      <div class="tocwrapper">
+        <div class="header localtoc-header">
+          <a id="scroll-up" href="#top-anchor" title="Back to top"></a>
+        </div>
+        <nav>
+          <ul>
+<li><a class="reference internal" href="#">Benchmarks</a><ul>
+<li><a class="reference internal" href="#x86-64">x86-64</a><ul>
+<li><a class="reference internal" href="#blocks-of-4096-samples-in-cache">Blocks of 4096 samples (in cache)</a></li>
+<li><a class="reference internal" href="#blocks-of-2-20-samples-larger-than-the-caches">Blocks of 2^20 samples (larger than the caches)</a></li>
+</ul>
+</li>
+<li><a class="reference internal" href="#aarch64-neon">AArch64 (NEON)</a><ul>
+<li><a class="reference internal" href="#blocks-of-4096-samples">Blocks of 4096 samples</a></li>
+<li><a class="reference internal" href="#blocks-of-2-20-samples">Blocks of 2^20 samples</a></li>
+</ul>
+</li>
+<li><a class="reference internal" href="#matlab-fast-path-emu-github-hosted-runner">MATLAB fast path (emu, GitHub-hosted runner)</a></li>
+<li><a class="reference internal" href="#stream-layer-on-hardware-network-backend">Stream layer on hardware (network backend)</a><ul>
+<li><a class="reference internal" href="#as-a-scheduled-check">As a scheduled check</a></li>
+</ul>
+</li>
+<li><a class="reference internal" href="#reading-the-numbers">Reading the numbers</a></li>
+<li><a class="reference internal" href="#caveats">Caveats</a></li>
+</ul>
+</li>
+</ul>
+
+        </nav>
+      </div>
+    </div>
+
+  
+      <div class="sphinxsidebar" role="navigation" aria-label="Main">
+        <div class="sphinxsidebarwrapper">
+    <a id="no-logo" href="index.html">
+      libiio-conv
+    </a><input id="input-switch-toc" type="checkbox">
+<label id="show-repotoc" for="input-switch-toc">
+All content
+</label>
+<label id="show-toc" for="input-switch-toc">
+Content on this topic
+</label>
+<div class="repotoc-tree">
+  <root/>
+
+</div>
+<div class="toc-tree">
+  <ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="matlab.html">MATLAB bindings for libiio v1</a></li>
+<li class="toctree-l1 current"><a class="current reference internal" href="#">Benchmarks</a></li>
+</ul>
+
+
+</div>
+        </div>
+      </div>
+
+  <div class="document">
+      <div class="documentwrapper">
+        <div class="bodywrapper" id="top-anchor">
+          <div class="body-header">
+  <nav class="breadcrumb empty"><ol></ol></nav>
+</div>
+          <div class="body" role="main">
+            
+  <section id="benchmarks">
+<h1>Benchmarks<a class="headerlink" href="#benchmarks" title="Link to this heading"></a></h1>
+<p>Measured with <code class="docutils literal notranslate"><span class="pre">bench/bench_conv</span></code> (Release build, single thread, best of 9
+runs, 12-bit signed samples in 16-bit little-endian storage, COLUMNS layout).
+Date: 2026-11-15.</p>
+<p>“MS/s per channel” is millions of samples per second for each channel while
+all channels are being converted. “int16 real” has one column per channel, so
+each channel is read with a stride; the complex rows convert adjacent I/Q
+channels in one pass. “Tx” is the write direction.</p>
+<p>“libiio + C loop” is the same job done with libiio alone:
+<code class="docutils literal notranslate"><span class="pre">iio_channel_convert()</span></code> once per sample (what <code class="docutils literal notranslate"><span class="pre">iio_channel_read()</span></code> does
+internally) into an int16 temporary, then a plain C loop for the type change,
+I/Q pairing and full-scale normalisation. Every row’s output was compared
+byte for byte against that baseline (or against the scalar backend where
+there is no baseline).</p>
+<section id="x86-64">
+<h2>x86-64<a class="headerlink" href="#x86-64" title="Link to this heading"></a></h2>
+<ul class="simple">
+<li><p>CPU: Intel(R) Xeon(R) W-2295 CPU &#64; 3.00GHz</p></li>
+<li><p>Compiler: gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0</p></li>
+<li><p>libiio: pinned v1 commit, RelWithDebInfo build</p></li>
+</ul>
+<section id="blocks-of-4096-samples-in-cache">
+<h3>Blocks of 4096 samples (in cache)<a class="headerlink" href="#blocks-of-4096-samples-in-cache" title="Link to this heading"></a></h3>
+<p><code class="docutils literal notranslate"><span class="pre">bench_conv</span> <span class="pre">-n</span> <span class="pre">12</span> <span class="pre">tests/resources/conv_test.xml</span></code></p>
+<div class="table-wrapper colwidths-auto docutils container">
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>channels</p></th>
+<th class="head"><p>host array</p></th>
+<th class="head"><p>backend</p></th>
+<th class="head"><p>MS/s per channel</p></th>
+<th class="head"><p>vs libiio</p></th>
+<th class="head"><p>vs scalar</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>2</p></td>
+<td><p>int16 real</p></td>
+<td><p>libiio + C loop</p></td>
+<td><p>40</p></td>
+<td><p>1.0x</p></td>
+<td><p>-</p></td>
+</tr>
+<tr class="row-odd"><td><p>2</p></td>
+<td><p>int16 real</p></td>
+<td><p>scalar</p></td>
+<td><p>687</p></td>
+<td><p>17.1x</p></td>
+<td><p>1.0x</p></td>
+</tr>
+<tr class="row-even"><td><p>2</p></td>
+<td><p>int16 real</p></td>
+<td><p>sse41</p></td>
+<td><p>1247</p></td>
+<td><p>31.0x</p></td>
+<td><p>1.8x</p></td>
+</tr>
+<tr class="row-odd"><td><p>2</p></td>
+<td><p>int16 real</p></td>
+<td><p>avx2</p></td>
+<td><p>1438</p></td>
+<td><p>35.7x</p></td>
+<td><p>2.1x</p></td>
+</tr>
+<tr class="row-even"><td><p>2</p></td>
+<td><p>int16 real</p></td>
+<td><p>avx512</p></td>
+<td><p>1446</p></td>
+<td><p>35.9x</p></td>
+<td><p>2.1x</p></td>
+</tr>
+<tr class="row-odd"><td><p>2</p></td>
+<td><p>int16 complex</p></td>
+<td><p>libiio + C loop</p></td>
+<td><p>40</p></td>
+<td><p>1.0x</p></td>
+<td><p>-</p></td>
+</tr>
+<tr class="row-even"><td><p>2</p></td>
+<td><p>int16 complex</p></td>
+<td><p>scalar</p></td>
+<td><p>716</p></td>
+<td><p>18.0x</p></td>
+<td><p>1.0x</p></td>
+</tr>
+<tr class="row-odd"><td><p>2</p></td>
+<td><p>int16 complex</p></td>
+<td><p>sse41</p></td>
+<td><p>2817</p></td>
+<td><p>70.9x</p></td>
+<td><p>3.9x</p></td>
+</tr>
+<tr class="row-even"><td><p>2</p></td>
+<td><p>int16 complex</p></td>
+<td><p>avx2</p></td>
+<td><p>4276</p></td>
+<td><p>107.6x</p></td>
+<td><p>6.0x</p></td>
+</tr>
+<tr class="row-odd"><td><p>2</p></td>
+<td><p>int16 complex</p></td>
+<td><p>avx512</p></td>
+<td><p>6637</p></td>
+<td><p>167.0x</p></td>
+<td><p>9.3x</p></td>
+</tr>
+<tr class="row-even"><td><p>2</p></td>
+<td><p>single complex</p></td>
+<td><p>libiio + C loop</p></td>
+<td><p>39</p></td>
+<td><p>1.0x</p></td>
+<td><p>-</p></td>
+</tr>
+<tr class="row-odd"><td><p>2</p></td>
+<td><p>single complex</p></td>
+<td><p>scalar</p></td>
+<td><p>469</p></td>
+<td><p>12.0x</p></td>
+<td><p>1.0x</p></td>
+</tr>
+<tr class="row-even"><td><p>2</p></td>
+<td><p>single complex</p></td>
+<td><p>sse41</p></td>
+<td><p>2113</p></td>
+<td><p>53.9x</p></td>
+<td><p>4.5x</p></td>
+</tr>
+<tr class="row-odd"><td><p>2</p></td>
+<td><p>single complex</p></td>
+<td><p>avx2</p></td>
+<td><p>3106</p></td>
+<td><p>79.3x</p></td>
+<td><p>6.6x</p></td>
+</tr>
+<tr class="row-even"><td><p>2</p></td>
+<td><p>single complex</p></td>
+<td><p>avx512</p></td>
+<td><p>4466</p></td>
+<td><p>114.0x</p></td>
+<td><p>9.5x</p></td>
+</tr>
+<tr class="row-odd"><td><p>2</p></td>
+<td><p>double complex</p></td>
+<td><p>libiio + C loop</p></td>
+<td><p>39</p></td>
+<td><p>1.0x</p></td>
+<td><p>-</p></td>
+</tr>
+<tr class="row-even"><td><p>2</p></td>
+<td><p>double complex</p></td>
+<td><p>scalar</p></td>
+<td><p>495</p></td>
+<td><p>12.6x</p></td>
+<td><p>1.0x</p></td>
+</tr>
+<tr class="row-odd"><td><p>2</p></td>
+<td><p>double complex</p></td>
+<td><p>sse41</p></td>
+<td><p>1315</p></td>
+<td><p>33.5x</p></td>
+<td><p>2.7x</p></td>
+</tr>
+<tr class="row-even"><td><p>2</p></td>
+<td><p>double complex</p></td>
+<td><p>avx2</p></td>
+<td><p>1815</p></td>
+<td><p>46.3x</p></td>
+<td><p>3.7x</p></td>
+</tr>
+<tr class="row-odd"><td><p>2</p></td>
+<td><p>double complex</p></td>
+<td><p>avx512</p></td>
+<td><p>2691</p></td>
+<td><p>68.6x</p></td>
+<td><p>5.4x</p></td>
+</tr>
+<tr class="row-even"><td><p>2</p></td>
+<td><p>Tx double complex</p></td>
+<td><p>libiio + C loop</p></td>
+<td><p>45</p></td>
+<td><p>1.0x</p></td>
+<td><p>-</p></td>
+</tr>
+<tr class="row-odd"><td><p>2</p></td>
+<td><p>Tx double complex</p></td>
+<td><p>scalar</p></td>
+<td><p>212</p></td>
+<td><p>4.7x</p></td>
+<td><p>1.0x</p></td>
+</tr>
+<tr class="row-even"><td><p>2</p></td>
+<td><p>Tx double complex</p></td>
+<td><p>sse41</p></td>
+<td><p>767</p></td>
+<td><p>16.9x</p></td>
+<td><p>3.6x</p></td>
+</tr>
+<tr class="row-odd"><td><p>2</p></td>
+<td><p>Tx double complex</p></td>
+<td><p>avx2</p></td>
+<td><p>1033</p></td>
+<td><p>22.8x</p></td>
+<td><p>4.9x</p></td>
+</tr>
+<tr class="row-even"><td><p>2</p></td>
+<td><p>Tx double complex</p></td>
+<td><p>avx512</p></td>
+<td><p>1704</p></td>
+<td><p>37.6x</p></td>
+<td><p>8.0x</p></td>
+</tr>
+<tr class="row-odd"><td><p>4</p></td>
+<td><p>int16 real</p></td>
+<td><p>libiio + C loop</p></td>
+<td><p>20</p></td>
+<td><p>1.0x</p></td>
+<td><p>-</p></td>
+</tr>
+<tr class="row-even"><td><p>4</p></td>
+<td><p>int16 real</p></td>
+<td><p>scalar</p></td>
+<td><p>353</p></td>
+<td><p>17.8x</p></td>
+<td><p>1.0x</p></td>
+</tr>
+<tr class="row-odd"><td><p>4</p></td>
+<td><p>int16 real</p></td>
+<td><p>sse41</p></td>
+<td><p>714</p></td>
+<td><p>36.0x</p></td>
+<td><p>2.0x</p></td>
+</tr>
+<tr class="row-even"><td><p>4</p></td>
+<td><p>int16 real</p></td>
+<td><p>avx2</p></td>
+<td><p>715</p></td>
+<td><p>36.0x</p></td>
+<td><p>2.0x</p></td>
+</tr>
+<tr class="row-odd"><td><p>4</p></td>
+<td><p>int16 real</p></td>
+<td><p>avx512</p></td>
+<td><p>712</p></td>
+<td><p>35.9x</p></td>
+<td><p>2.0x</p></td>
+</tr>
+<tr class="row-even"><td><p>4</p></td>
+<td><p>int16 complex</p></td>
+<td><p>libiio + C loop</p></td>
+<td><p>20</p></td>
+<td><p>1.0x</p></td>
+<td><p>-</p></td>
+</tr>
+<tr class="row-odd"><td><p>4</p></td>
+<td><p>int16 complex</p></td>
+<td><p>scalar</p></td>
+<td><p>350</p></td>
+<td><p>17.8x</p></td>
+<td><p>1.0x</p></td>
+</tr>
+<tr class="row-even"><td><p>4</p></td>
+<td><p>int16 complex</p></td>
+<td><p>sse41</p></td>
+<td><p>1399</p></td>
+<td><p>71.0x</p></td>
+<td><p>4.0x</p></td>
+</tr>
+<tr class="row-odd"><td><p>4</p></td>
+<td><p>int16 complex</p></td>
+<td><p>avx2</p></td>
+<td><p>1666</p></td>
+<td><p>84.5x</p></td>
+<td><p>4.8x</p></td>
+</tr>
+<tr class="row-even"><td><p>4</p></td>
+<td><p>int16 complex</p></td>
+<td><p>avx512</p></td>
+<td><p>1865</p></td>
+<td><p>94.6x</p></td>
+<td><p>5.3x</p></td>
+</tr>
+<tr class="row-odd"><td><p>4</p></td>
+<td><p>single complex</p></td>
+<td><p>libiio + C loop</p></td>
+<td><p>20</p></td>
+<td><p>1.0x</p></td>
+<td><p>-</p></td>
+</tr>
+<tr class="row-even"><td><p>4</p></td>
+<td><p>single complex</p></td>
+<td><p>scalar</p></td>
+<td><p>212</p></td>
+<td><p>10.8x</p></td>
+<td><p>1.0x</p></td>
+</tr>
+<tr class="row-odd"><td><p>4</p></td>
+<td><p>single complex</p></td>
+<td><p>sse41</p></td>
+<td><p>832</p></td>
+<td><p>42.4x</p></td>
+<td><p>3.9x</p></td>
+</tr>
+<tr class="row-even"><td><p>4</p></td>
+<td><p>single complex</p></td>
+<td><p>avx2</p></td>
+<td><p>995</p></td>
+<td><p>50.7x</p></td>
+<td><p>4.7x</p></td>
+</tr>
+<tr class="row-odd"><td><p>4</p></td>
+<td><p>single complex</p></td>
+<td><p>avx512</p></td>
+<td><p>1200</p></td>
+<td><p>61.1x</p></td>
+<td><p>5.7x</p></td>
+</tr>
+<tr class="row-even"><td><p>4</p></td>
+<td><p>double complex</p></td>
+<td><p>libiio + C loop</p></td>
+<td><p>20</p></td>
+<td><p>1.0x</p></td>
+<td><p>-</p></td>
+</tr>
+<tr class="row-odd"><td><p>4</p></td>
+<td><p>double complex</p></td>
+<td><p>scalar</p></td>
+<td><p>248</p></td>
+<td><p>12.7x</p></td>
+<td><p>1.0x</p></td>
+</tr>
+<tr class="row-even"><td><p>4</p></td>
+<td><p>double complex</p></td>
+<td><p>sse41</p></td>
+<td><p>543</p></td>
+<td><p>27.8x</p></td>
+<td><p>2.2x</p></td>
+</tr>
+<tr class="row-odd"><td><p>4</p></td>
+<td><p>double complex</p></td>
+<td><p>avx2</p></td>
+<td><p>659</p></td>
+<td><p>33.8x</p></td>
+<td><p>2.7x</p></td>
+</tr>
+<tr class="row-even"><td><p>4</p></td>
+<td><p>double complex</p></td>
+<td><p>avx512</p></td>
+<td><p>888</p></td>
+<td><p>45.5x</p></td>
+<td><p>3.6x</p></td>
+</tr>
+<tr class="row-odd"><td><p>4</p></td>
+<td><p>Tx double complex</p></td>
+<td><p>libiio + C loop</p></td>
+<td><p>22</p></td>
+<td><p>1.0x</p></td>
+<td><p>-</p></td>
+</tr>
+<tr class="row-even"><td><p>4</p></td>
+<td><p>Tx double complex</p></td>
+<td><p>scalar</p></td>
+<td><p>105</p></td>
+<td><p>4.7x</p></td>
+<td><p>1.0x</p></td>
+</tr>
+<tr class="row-odd"><td><p>4</p></td>
+<td><p>Tx double complex</p></td>
+<td><p>sse41</p></td>
+<td><p>344</p></td>
+<td><p>15.4x</p></td>
+<td><p>3.3x</p></td>
+</tr>
+<tr class="row-even"><td><p>4</p></td>
+<td><p>Tx double complex</p></td>
+<td><p>avx2</p></td>
+<td><p>437</p></td>
+<td><p>19.5x</p></td>
+<td><p>4.2x</p></td>
+</tr>
+<tr class="row-odd"><td><p>4</p></td>
+<td><p>Tx double complex</p></td>
+<td><p>avx512</p></td>
+<td><p>601</p></td>
+<td><p>26.9x</p></td>
+<td><p>5.7x</p></td>
+</tr>
+<tr class="row-even"><td><p>8</p></td>
+<td><p>int16 real</p></td>
+<td><p>libiio + C loop</p></td>
+<td><p>10</p></td>
+<td><p>1.0x</p></td>
+<td><p>-</p></td>
+</tr>
+<tr class="row-odd"><td><p>8</p></td>
+<td><p>int16 real</p></td>
+<td><p>scalar</p></td>
+<td><p>159</p></td>
+<td><p>16.0x</p></td>
+<td><p>1.0x</p></td>
+</tr>
+<tr class="row-even"><td><p>8</p></td>
+<td><p>int16 real</p></td>
+<td><p>sse41</p></td>
+<td><p>352</p></td>
+<td><p>35.5x</p></td>
+<td><p>2.2x</p></td>
+</tr>
+<tr class="row-odd"><td><p>8</p></td>
+<td><p>int16 real</p></td>
+<td><p>avx2</p></td>
+<td><p>353</p></td>
+<td><p>35.5x</p></td>
+<td><p>2.2x</p></td>
+</tr>
+<tr class="row-even"><td><p>8</p></td>
+<td><p>int16 real</p></td>
+<td><p>avx512</p></td>
+<td><p>353</p></td>
+<td><p>35.5x</p></td>
+<td><p>2.2x</p></td>
+</tr>
+<tr class="row-odd"><td><p>8</p></td>
+<td><p>int16 complex</p></td>
+<td><p>libiio + C loop</p></td>
+<td><p>10</p></td>
+<td><p>1.0x</p></td>
+<td><p>-</p></td>
+</tr>
+<tr class="row-even"><td><p>8</p></td>
+<td><p>int16 complex</p></td>
+<td><p>scalar</p></td>
+<td><p>162</p></td>
+<td><p>16.5x</p></td>
+<td><p>1.0x</p></td>
+</tr>
+<tr class="row-odd"><td><p>8</p></td>
+<td><p>int16 complex</p></td>
+<td><p>sse41</p></td>
+<td><p>701</p></td>
+<td><p>71.5x</p></td>
+<td><p>4.3x</p></td>
+</tr>
+<tr class="row-even"><td><p>8</p></td>
+<td><p>int16 complex</p></td>
+<td><p>avx2</p></td>
+<td><p>797</p></td>
+<td><p>81.2x</p></td>
+<td><p>4.9x</p></td>
+</tr>
+<tr class="row-odd"><td><p>8</p></td>
+<td><p>int16 complex</p></td>
+<td><p>avx512</p></td>
+<td><p>897</p></td>
+<td><p>91.5x</p></td>
+<td><p>5.5x</p></td>
+</tr>
+<tr class="row-even"><td><p>8</p></td>
+<td><p>single complex</p></td>
+<td><p>libiio + C loop</p></td>
+<td><p>10</p></td>
+<td><p>1.0x</p></td>
+<td><p>-</p></td>
+</tr>
+<tr class="row-odd"><td><p>8</p></td>
+<td><p>single complex</p></td>
+<td><p>scalar</p></td>
+<td><p>117</p></td>
+<td><p>12.0x</p></td>
+<td><p>1.0x</p></td>
+</tr>
+<tr class="row-even"><td><p>8</p></td>
+<td><p>single complex</p></td>
+<td><p>sse41</p></td>
+<td><p>424</p></td>
+<td><p>43.3x</p></td>
+<td><p>3.6x</p></td>
+</tr>
+<tr class="row-odd"><td><p>8</p></td>
+<td><p>single complex</p></td>
+<td><p>avx2</p></td>
+<td><p>523</p></td>
+<td><p>53.4x</p></td>
+<td><p>4.5x</p></td>
+</tr>
+<tr class="row-even"><td><p>8</p></td>
+<td><p>single complex</p></td>
+<td><p>avx512</p></td>
+<td><p>602</p></td>
+<td><p>61.5x</p></td>
+<td><p>5.1x</p></td>
+</tr>
+<tr class="row-odd"><td><p>8</p></td>
+<td><p>double complex</p></td>
+<td><p>libiio + C loop</p></td>
+<td><p>10</p></td>
+<td><p>1.0x</p></td>
+<td><p>-</p></td>
+</tr>
+<tr class="row-even"><td><p>8</p></td>
+<td><p>double complex</p></td>
+<td><p>scalar</p></td>
+<td><p>124</p></td>
+<td><p>12.6x</p></td>
+<td><p>1.0x</p></td>
+</tr>
+<tr class="row-odd"><td><p>8</p></td>
+<td><p>double complex</p></td>
+<td><p>sse41</p></td>
+<td><p>258</p></td>
+<td><p>26.3x</p></td>
+<td><p>2.1x</p></td>
+</tr>
+<tr class="row-even"><td><p>8</p></td>
+<td><p>double complex</p></td>
+<td><p>avx2</p></td>
+<td><p>362</p></td>
+<td><p>37.0x</p></td>
+<td><p>2.9x</p></td>
+</tr>
+<tr class="row-odd"><td><p>8</p></td>
+<td><p>double complex</p></td>
+<td><p>avx512</p></td>
+<td><p>449</p></td>
+<td><p>45.8x</p></td>
+<td><p>3.6x</p></td>
+</tr>
+<tr class="row-even"><td><p>8</p></td>
+<td><p>Tx double complex</p></td>
+<td><p>libiio + C loop</p></td>
+<td><p>11</p></td>
+<td><p>1.0x</p></td>
+<td><p>-</p></td>
+</tr>
+<tr class="row-odd"><td><p>8</p></td>
+<td><p>Tx double complex</p></td>
+<td><p>scalar</p></td>
+<td><p>53</p></td>
+<td><p>4.7x</p></td>
+<td><p>1.0x</p></td>
+</tr>
+<tr class="row-even"><td><p>8</p></td>
+<td><p>Tx double complex</p></td>
+<td><p>sse41</p></td>
+<td><p>176</p></td>
+<td><p>15.7x</p></td>
+<td><p>3.3x</p></td>
+</tr>
+<tr class="row-odd"><td><p>8</p></td>
+<td><p>Tx double complex</p></td>
+<td><p>avx2</p></td>
+<td><p>193</p></td>
+<td><p>17.1x</p></td>
+<td><p>3.6x</p></td>
+</tr>
+<tr class="row-even"><td><p>8</p></td>
+<td><p>Tx double complex</p></td>
+<td><p>avx512</p></td>
+<td><p>266</p></td>
+<td><p>23.6x</p></td>
+<td><p>5.0x</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+<section id="blocks-of-2-20-samples-larger-than-the-caches">
+<h3>Blocks of 2^20 samples (larger than the caches)<a class="headerlink" href="#blocks-of-2-20-samples-larger-than-the-caches" title="Link to this heading"></a></h3>
+<p><code class="docutils literal notranslate"><span class="pre">bench_conv</span> <span class="pre">tests/resources/conv_test.xml</span></code></p>
+<div class="table-wrapper colwidths-auto docutils container">
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>channels</p></th>
+<th class="head"><p>host array</p></th>
+<th class="head"><p>backend</p></th>
+<th class="head"><p>MS/s per channel</p></th>
+<th class="head"><p>vs libiio</p></th>
+<th class="head"><p>vs scalar</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>2</p></td>
+<td><p>int16 real</p></td>
+<td><p>libiio + C loop</p></td>
+<td><p>40</p></td>
+<td><p>1.0x</p></td>
+<td><p>-</p></td>
+</tr>
+<tr class="row-odd"><td><p>2</p></td>
+<td><p>int16 real</p></td>
+<td><p>scalar</p></td>
+<td><p>722</p></td>
+<td><p>18.1x</p></td>
+<td><p>1.0x</p></td>
+</tr>
+<tr class="row-even"><td><p>2</p></td>
+<td><p>int16 real</p></td>
+<td><p>sse41</p></td>
+<td><p>1445</p></td>
+<td><p>36.2x</p></td>
+<td><p>2.0x</p></td>
+</tr>
+<tr class="row-odd"><td><p>2</p></td>
+<td><p>int16 real</p></td>
+<td><p>avx2</p></td>
+<td><p>1446</p></td>
+<td><p>36.2x</p></td>
+<td><p>2.0x</p></td>
+</tr>
+<tr class="row-even"><td><p>2</p></td>
+<td><p>int16 real</p></td>
+<td><p>avx512</p></td>
+<td><p>1441</p></td>
+<td><p>36.1x</p></td>
+<td><p>2.0x</p></td>
+</tr>
+<tr class="row-odd"><td><p>2</p></td>
+<td><p>int16 complex</p></td>
+<td><p>libiio + C loop</p></td>
+<td><p>39</p></td>
+<td><p>1.0x</p></td>
+<td><p>-</p></td>
+</tr>
+<tr class="row-even"><td><p>2</p></td>
+<td><p>int16 complex</p></td>
+<td><p>scalar</p></td>
+<td><p>630</p></td>
+<td><p>16.1x</p></td>
+<td><p>1.0x</p></td>
+</tr>
+<tr class="row-odd"><td><p>2</p></td>
+<td><p>int16 complex</p></td>
+<td><p>sse41</p></td>
+<td><p>2581</p></td>
+<td><p>65.9x</p></td>
+<td><p>4.1x</p></td>
+</tr>
+<tr class="row-even"><td><p>2</p></td>
+<td><p>int16 complex</p></td>
+<td><p>avx2</p></td>
+<td><p>3272</p></td>
+<td><p>83.5x</p></td>
+<td><p>5.2x</p></td>
+</tr>
+<tr class="row-odd"><td><p>2</p></td>
+<td><p>int16 complex</p></td>
+<td><p>avx512</p></td>
+<td><p>3323</p></td>
+<td><p>84.8x</p></td>
+<td><p>5.3x</p></td>
+</tr>
+<tr class="row-even"><td><p>2</p></td>
+<td><p>single complex</p></td>
+<td><p>libiio + C loop</p></td>
+<td><p>38</p></td>
+<td><p>1.0x</p></td>
+<td><p>-</p></td>
+</tr>
+<tr class="row-odd"><td><p>2</p></td>
+<td><p>single complex</p></td>
+<td><p>scalar</p></td>
+<td><p>433</p></td>
+<td><p>11.4x</p></td>
+<td><p>1.0x</p></td>
+</tr>
+<tr class="row-even"><td><p>2</p></td>
+<td><p>single complex</p></td>
+<td><p>sse41</p></td>
+<td><p>1965</p></td>
+<td><p>51.8x</p></td>
+<td><p>4.5x</p></td>
+</tr>
+<tr class="row-odd"><td><p>2</p></td>
+<td><p>single complex</p></td>
+<td><p>avx2</p></td>
+<td><p>2134</p></td>
+<td><p>56.3x</p></td>
+<td><p>4.9x</p></td>
+</tr>
+<tr class="row-even"><td><p>2</p></td>
+<td><p>single complex</p></td>
+<td><p>avx512</p></td>
+<td><p>2039</p></td>
+<td><p>53.8x</p></td>
+<td><p>4.7x</p></td>
+</tr>
+<tr class="row-odd"><td><p>2</p></td>
+<td><p>double complex</p></td>
+<td><p>libiio + C loop</p></td>
+<td><p>36</p></td>
+<td><p>1.0x</p></td>
+<td><p>-</p></td>
+</tr>
+<tr class="row-even"><td><p>2</p></td>
+<td><p>double complex</p></td>
+<td><p>scalar</p></td>
+<td><p>441</p></td>
+<td><p>12.2x</p></td>
+<td><p>1.0x</p></td>
+</tr>
+<tr class="row-odd"><td><p>2</p></td>
+<td><p>double complex</p></td>
+<td><p>sse41</p></td>
+<td><p>1103</p></td>
+<td><p>30.5x</p></td>
+<td><p>2.5x</p></td>
+</tr>
+<tr class="row-even"><td><p>2</p></td>
+<td><p>double complex</p></td>
+<td><p>avx2</p></td>
+<td><p>1185</p></td>
+<td><p>32.8x</p></td>
+<td><p>2.7x</p></td>
+</tr>
+<tr class="row-odd"><td><p>2</p></td>
+<td><p>double complex</p></td>
+<td><p>avx512</p></td>
+<td><p>1155</p></td>
+<td><p>32.0x</p></td>
+<td><p>2.6x</p></td>
+</tr>
+<tr class="row-even"><td><p>2</p></td>
+<td><p>Tx double complex</p></td>
+<td><p>libiio + C loop</p></td>
+<td><p>44</p></td>
+<td><p>1.0x</p></td>
+<td><p>-</p></td>
+</tr>
+<tr class="row-odd"><td><p>2</p></td>
+<td><p>Tx double complex</p></td>
+<td><p>scalar</p></td>
+<td><p>208</p></td>
+<td><p>4.7x</p></td>
+<td><p>1.0x</p></td>
+</tr>
+<tr class="row-even"><td><p>2</p></td>
+<td><p>Tx double complex</p></td>
+<td><p>sse41</p></td>
+<td><p>761</p></td>
+<td><p>17.1x</p></td>
+<td><p>3.7x</p></td>
+</tr>
+<tr class="row-odd"><td><p>2</p></td>
+<td><p>Tx double complex</p></td>
+<td><p>avx2</p></td>
+<td><p>848</p></td>
+<td><p>19.1x</p></td>
+<td><p>4.1x</p></td>
+</tr>
+<tr class="row-even"><td><p>2</p></td>
+<td><p>Tx double complex</p></td>
+<td><p>avx512</p></td>
+<td><p>1065</p></td>
+<td><p>24.0x</p></td>
+<td><p>5.1x</p></td>
+</tr>
+<tr class="row-odd"><td><p>4</p></td>
+<td><p>int16 real</p></td>
+<td><p>libiio + C loop</p></td>
+<td><p>20</p></td>
+<td><p>1.0x</p></td>
+<td><p>-</p></td>
+</tr>
+<tr class="row-even"><td><p>4</p></td>
+<td><p>int16 real</p></td>
+<td><p>scalar</p></td>
+<td><p>356</p></td>
+<td><p>18.1x</p></td>
+<td><p>1.0x</p></td>
+</tr>
+<tr class="row-odd"><td><p>4</p></td>
+<td><p>int16 real</p></td>
+<td><p>sse41</p></td>
+<td><p>599</p></td>
+<td><p>30.4x</p></td>
+<td><p>1.7x</p></td>
+</tr>
+<tr class="row-even"><td><p>4</p></td>
+<td><p>int16 real</p></td>
+<td><p>avx2</p></td>
+<td><p>600</p></td>
+<td><p>30.5x</p></td>
+<td><p>1.7x</p></td>
+</tr>
+<tr class="row-odd"><td><p>4</p></td>
+<td><p>int16 real</p></td>
+<td><p>avx512</p></td>
+<td><p>581</p></td>
+<td><p>29.5x</p></td>
+<td><p>1.6x</p></td>
+</tr>
+<tr class="row-even"><td><p>4</p></td>
+<td><p>int16 complex</p></td>
+<td><p>libiio + C loop</p></td>
+<td><p>20</p></td>
+<td><p>1.0x</p></td>
+<td><p>-</p></td>
+</tr>
+<tr class="row-odd"><td><p>4</p></td>
+<td><p>int16 complex</p></td>
+<td><p>scalar</p></td>
+<td><p>352</p></td>
+<td><p>18.0x</p></td>
+<td><p>1.0x</p></td>
+</tr>
+<tr class="row-even"><td><p>4</p></td>
+<td><p>int16 complex</p></td>
+<td><p>sse41</p></td>
+<td><p>1118</p></td>
+<td><p>57.2x</p></td>
+<td><p>3.2x</p></td>
+</tr>
+<tr class="row-odd"><td><p>4</p></td>
+<td><p>int16 complex</p></td>
+<td><p>avx2</p></td>
+<td><p>1119</p></td>
+<td><p>57.2x</p></td>
+<td><p>3.2x</p></td>
+</tr>
+<tr class="row-even"><td><p>4</p></td>
+<td><p>int16 complex</p></td>
+<td><p>avx512</p></td>
+<td><p>1120</p></td>
+<td><p>57.3x</p></td>
+<td><p>3.2x</p></td>
+</tr>
+<tr class="row-odd"><td><p>4</p></td>
+<td><p>single complex</p></td>
+<td><p>libiio + C loop</p></td>
+<td><p>19</p></td>
+<td><p>1.0x</p></td>
+<td><p>-</p></td>
+</tr>
+<tr class="row-even"><td><p>4</p></td>
+<td><p>single complex</p></td>
+<td><p>scalar</p></td>
+<td><p>207</p></td>
+<td><p>10.8x</p></td>
+<td><p>1.0x</p></td>
+</tr>
+<tr class="row-odd"><td><p>4</p></td>
+<td><p>single complex</p></td>
+<td><p>sse41</p></td>
+<td><p>698</p></td>
+<td><p>36.4x</p></td>
+<td><p>3.4x</p></td>
+</tr>
+<tr class="row-even"><td><p>4</p></td>
+<td><p>single complex</p></td>
+<td><p>avx2</p></td>
+<td><p>771</p></td>
+<td><p>40.2x</p></td>
+<td><p>3.7x</p></td>
+</tr>
+<tr class="row-odd"><td><p>4</p></td>
+<td><p>single complex</p></td>
+<td><p>avx512</p></td>
+<td><p>762</p></td>
+<td><p>39.8x</p></td>
+<td><p>3.7x</p></td>
+</tr>
+<tr class="row-even"><td><p>4</p></td>
+<td><p>double complex</p></td>
+<td><p>libiio + C loop</p></td>
+<td><p>18</p></td>
+<td><p>1.0x</p></td>
+<td><p>-</p></td>
+</tr>
+<tr class="row-odd"><td><p>4</p></td>
+<td><p>double complex</p></td>
+<td><p>scalar</p></td>
+<td><p>204</p></td>
+<td><p>11.2x</p></td>
+<td><p>1.0x</p></td>
+</tr>
+<tr class="row-even"><td><p>4</p></td>
+<td><p>double complex</p></td>
+<td><p>sse41</p></td>
+<td><p>431</p></td>
+<td><p>23.6x</p></td>
+<td><p>2.1x</p></td>
+</tr>
+<tr class="row-odd"><td><p>4</p></td>
+<td><p>double complex</p></td>
+<td><p>avx2</p></td>
+<td><p>438</p></td>
+<td><p>24.0x</p></td>
+<td><p>2.1x</p></td>
+</tr>
+<tr class="row-even"><td><p>4</p></td>
+<td><p>double complex</p></td>
+<td><p>avx512</p></td>
+<td><p>445</p></td>
+<td><p>24.4x</p></td>
+<td><p>2.2x</p></td>
+</tr>
+<tr class="row-odd"><td><p>4</p></td>
+<td><p>Tx double complex</p></td>
+<td><p>libiio + C loop</p></td>
+<td><p>22</p></td>
+<td><p>1.0x</p></td>
+<td><p>-</p></td>
+</tr>
+<tr class="row-even"><td><p>4</p></td>
+<td><p>Tx double complex</p></td>
+<td><p>scalar</p></td>
+<td><p>99</p></td>
+<td><p>4.5x</p></td>
+<td><p>1.0x</p></td>
+</tr>
+<tr class="row-odd"><td><p>4</p></td>
+<td><p>Tx double complex</p></td>
+<td><p>sse41</p></td>
+<td><p>295</p></td>
+<td><p>13.2x</p></td>
+<td><p>3.0x</p></td>
+</tr>
+<tr class="row-even"><td><p>4</p></td>
+<td><p>Tx double complex</p></td>
+<td><p>avx2</p></td>
+<td><p>303</p></td>
+<td><p>13.6x</p></td>
+<td><p>3.0x</p></td>
+</tr>
+<tr class="row-odd"><td><p>4</p></td>
+<td><p>Tx double complex</p></td>
+<td><p>avx512</p></td>
+<td><p>353</p></td>
+<td><p>15.8x</p></td>
+<td><p>3.5x</p></td>
+</tr>
+<tr class="row-even"><td><p>8</p></td>
+<td><p>int16 real</p></td>
+<td><p>libiio + C loop</p></td>
+<td><p>10</p></td>
+<td><p>1.0x</p></td>
+<td><p>-</p></td>
+</tr>
+<tr class="row-odd"><td><p>8</p></td>
+<td><p>int16 real</p></td>
+<td><p>scalar</p></td>
+<td><p>135</p></td>
+<td><p>13.7x</p></td>
+<td><p>1.0x</p></td>
+</tr>
+<tr class="row-even"><td><p>8</p></td>
+<td><p>int16 real</p></td>
+<td><p>sse41</p></td>
+<td><p>169</p></td>
+<td><p>17.2x</p></td>
+<td><p>1.3x</p></td>
+</tr>
+<tr class="row-odd"><td><p>8</p></td>
+<td><p>int16 real</p></td>
+<td><p>avx2</p></td>
+<td><p>170</p></td>
+<td><p>17.2x</p></td>
+<td><p>1.3x</p></td>
+</tr>
+<tr class="row-even"><td><p>8</p></td>
+<td><p>int16 real</p></td>
+<td><p>avx512</p></td>
+<td><p>165</p></td>
+<td><p>16.7x</p></td>
+<td><p>1.2x</p></td>
+</tr>
+<tr class="row-odd"><td><p>8</p></td>
+<td><p>int16 complex</p></td>
+<td><p>libiio + C loop</p></td>
+<td><p>10</p></td>
+<td><p>1.0x</p></td>
+<td><p>-</p></td>
+</tr>
+<tr class="row-even"><td><p>8</p></td>
+<td><p>int16 complex</p></td>
+<td><p>scalar</p></td>
+<td><p>120</p></td>
+<td><p>12.3x</p></td>
+<td><p>1.0x</p></td>
+</tr>
+<tr class="row-odd"><td><p>8</p></td>
+<td><p>int16 complex</p></td>
+<td><p>sse41</p></td>
+<td><p>283</p></td>
+<td><p>29.1x</p></td>
+<td><p>2.4x</p></td>
+</tr>
+<tr class="row-even"><td><p>8</p></td>
+<td><p>int16 complex</p></td>
+<td><p>avx2</p></td>
+<td><p>291</p></td>
+<td><p>30.0x</p></td>
+<td><p>2.4x</p></td>
+</tr>
+<tr class="row-odd"><td><p>8</p></td>
+<td><p>int16 complex</p></td>
+<td><p>avx512</p></td>
+<td><p>295</p></td>
+<td><p>30.4x</p></td>
+<td><p>2.5x</p></td>
+</tr>
+<tr class="row-even"><td><p>8</p></td>
+<td><p>single complex</p></td>
+<td><p>libiio + C loop</p></td>
+<td><p>9</p></td>
+<td><p>1.0x</p></td>
+<td><p>-</p></td>
+</tr>
+<tr class="row-odd"><td><p>8</p></td>
+<td><p>single complex</p></td>
+<td><p>scalar</p></td>
+<td><p>96</p></td>
+<td><p>10.8x</p></td>
+<td><p>1.0x</p></td>
+</tr>
+<tr class="row-even"><td><p>8</p></td>
+<td><p>single complex</p></td>
+<td><p>sse41</p></td>
+<td><p>239</p></td>
+<td><p>26.9x</p></td>
+<td><p>2.5x</p></td>
+</tr>
+<tr class="row-odd"><td><p>8</p></td>
+<td><p>single complex</p></td>
+<td><p>avx2</p></td>
+<td><p>247</p></td>
+<td><p>27.8x</p></td>
+<td><p>2.6x</p></td>
+</tr>
+<tr class="row-even"><td><p>8</p></td>
+<td><p>single complex</p></td>
+<td><p>avx512</p></td>
+<td><p>242</p></td>
+<td><p>27.3x</p></td>
+<td><p>2.5x</p></td>
+</tr>
+<tr class="row-odd"><td><p>8</p></td>
+<td><p>double complex</p></td>
+<td><p>libiio + C loop</p></td>
+<td><p>9</p></td>
+<td><p>1.0x</p></td>
+<td><p>-</p></td>
+</tr>
+<tr class="row-even"><td><p>8</p></td>
+<td><p>double complex</p></td>
+<td><p>scalar</p></td>
+<td><p>73</p></td>
+<td><p>8.1x</p></td>
+<td><p>1.0x</p></td>
+</tr>
+<tr class="row-odd"><td><p>8</p></td>
+<td><p>double complex</p></td>
+<td><p>sse41</p></td>
+<td><p>145</p></td>
+<td><p>16.0x</p></td>
+<td><p>2.0x</p></td>
+</tr>
+<tr class="row-even"><td><p>8</p></td>
+<td><p>double complex</p></td>
+<td><p>avx2</p></td>
+<td><p>146</p></td>
+<td><p>16.1x</p></td>
+<td><p>2.0x</p></td>
+</tr>
+<tr class="row-odd"><td><p>8</p></td>
+<td><p>double complex</p></td>
+<td><p>avx512</p></td>
+<td><p>144</p></td>
+<td><p>15.9x</p></td>
+<td><p>2.0x</p></td>
+</tr>
+<tr class="row-even"><td><p>8</p></td>
+<td><p>Tx double complex</p></td>
+<td><p>libiio + C loop</p></td>
+<td><p>11</p></td>
+<td><p>1.0x</p></td>
+<td><p>-</p></td>
+</tr>
+<tr class="row-odd"><td><p>8</p></td>
+<td><p>Tx double complex</p></td>
+<td><p>scalar</p></td>
+<td><p>48</p></td>
+<td><p>4.3x</p></td>
+<td><p>1.0x</p></td>
+</tr>
+<tr class="row-even"><td><p>8</p></td>
+<td><p>Tx double complex</p></td>
+<td><p>sse41</p></td>
+<td><p>140</p></td>
+<td><p>12.7x</p></td>
+<td><p>2.9x</p></td>
+</tr>
+<tr class="row-odd"><td><p>8</p></td>
+<td><p>Tx double complex</p></td>
+<td><p>avx2</p></td>
+<td><p>141</p></td>
+<td><p>12.7x</p></td>
+<td><p>3.0x</p></td>
+</tr>
+<tr class="row-even"><td><p>8</p></td>
+<td><p>Tx double complex</p></td>
+<td><p>avx512</p></td>
+<td><p>156</p></td>
+<td><p>14.1x</p></td>
+<td><p>3.3x</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+</section>
+<section id="aarch64-neon">
+<h2>AArch64 (NEON)<a class="headerlink" href="#aarch64-neon" title="Link to this heading"></a></h2>
+<ul class="simple">
+<li><p>CPU: Raspberry Pi 4 Model B (Cortex-A72)</p></li>
+<li><p>Compiler: aarch64-linux-gnu-gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0, static cross build</p></li>
+<li><p>No libiio on the board, so there is no libiio baseline: compare with the
+scalar backend.</p></li>
+</ul>
+<section id="blocks-of-4096-samples">
+<h3>Blocks of 4096 samples<a class="headerlink" href="#blocks-of-4096-samples" title="Link to this heading"></a></h3>
+<div class="table-wrapper colwidths-auto docutils container">
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>channels</p></th>
+<th class="head"><p>host array</p></th>
+<th class="head"><p>backend</p></th>
+<th class="head"><p>MS/s per channel</p></th>
+<th class="head"><p>vs libiio</p></th>
+<th class="head"><p>vs scalar</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>2</p></td>
+<td><p>int16 real</p></td>
+<td><p>scalar</p></td>
+<td><p>183</p></td>
+<td><p>-</p></td>
+<td><p>1.0x</p></td>
+</tr>
+<tr class="row-odd"><td><p>2</p></td>
+<td><p>int16 real</p></td>
+<td><p>neon</p></td>
+<td><p>384</p></td>
+<td><p>-</p></td>
+<td><p>2.1x</p></td>
+</tr>
+<tr class="row-even"><td><p>2</p></td>
+<td><p>int16 complex</p></td>
+<td><p>scalar</p></td>
+<td><p>180</p></td>
+<td><p>-</p></td>
+<td><p>1.0x</p></td>
+</tr>
+<tr class="row-odd"><td><p>2</p></td>
+<td><p>int16 complex</p></td>
+<td><p>neon</p></td>
+<td><p>763</p></td>
+<td><p>-</p></td>
+<td><p>4.2x</p></td>
+</tr>
+<tr class="row-even"><td><p>2</p></td>
+<td><p>single complex</p></td>
+<td><p>scalar</p></td>
+<td><p>122</p></td>
+<td><p>-</p></td>
+<td><p>1.0x</p></td>
+</tr>
+<tr class="row-odd"><td><p>2</p></td>
+<td><p>single complex</p></td>
+<td><p>neon</p></td>
+<td><p>227</p></td>
+<td><p>-</p></td>
+<td><p>1.9x</p></td>
+</tr>
+<tr class="row-even"><td><p>2</p></td>
+<td><p>double complex</p></td>
+<td><p>scalar</p></td>
+<td><p>107</p></td>
+<td><p>-</p></td>
+<td><p>1.0x</p></td>
+</tr>
+<tr class="row-odd"><td><p>2</p></td>
+<td><p>double complex</p></td>
+<td><p>neon</p></td>
+<td><p>143</p></td>
+<td><p>-</p></td>
+<td><p>1.3x</p></td>
+</tr>
+<tr class="row-even"><td><p>2</p></td>
+<td><p>Tx double complex</p></td>
+<td><p>scalar</p></td>
+<td><p>81</p></td>
+<td><p>-</p></td>
+<td><p>1.0x</p></td>
+</tr>
+<tr class="row-odd"><td><p>2</p></td>
+<td><p>Tx double complex</p></td>
+<td><p>neon</p></td>
+<td><p>154</p></td>
+<td><p>-</p></td>
+<td><p>1.9x</p></td>
+</tr>
+<tr class="row-even"><td><p>4</p></td>
+<td><p>int16 real</p></td>
+<td><p>scalar</p></td>
+<td><p>88</p></td>
+<td><p>-</p></td>
+<td><p>1.0x</p></td>
+</tr>
+<tr class="row-odd"><td><p>4</p></td>
+<td><p>int16 real</p></td>
+<td><p>neon</p></td>
+<td><p>190</p></td>
+<td><p>-</p></td>
+<td><p>2.2x</p></td>
+</tr>
+<tr class="row-even"><td><p>4</p></td>
+<td><p>int16 complex</p></td>
+<td><p>scalar</p></td>
+<td><p>89</p></td>
+<td><p>-</p></td>
+<td><p>1.0x</p></td>
+</tr>
+<tr class="row-odd"><td><p>4</p></td>
+<td><p>int16 complex</p></td>
+<td><p>neon</p></td>
+<td><p>246</p></td>
+<td><p>-</p></td>
+<td><p>2.7x</p></td>
+</tr>
+<tr class="row-even"><td><p>4</p></td>
+<td><p>single complex</p></td>
+<td><p>scalar</p></td>
+<td><p>61</p></td>
+<td><p>-</p></td>
+<td><p>1.0x</p></td>
+</tr>
+<tr class="row-odd"><td><p>4</p></td>
+<td><p>single complex</p></td>
+<td><p>neon</p></td>
+<td><p>92</p></td>
+<td><p>-</p></td>
+<td><p>1.5x</p></td>
+</tr>
+<tr class="row-even"><td><p>4</p></td>
+<td><p>double complex</p></td>
+<td><p>scalar</p></td>
+<td><p>54</p></td>
+<td><p>-</p></td>
+<td><p>1.0x</p></td>
+</tr>
+<tr class="row-odd"><td><p>4</p></td>
+<td><p>double complex</p></td>
+<td><p>neon</p></td>
+<td><p>60</p></td>
+<td><p>-</p></td>
+<td><p>1.1x</p></td>
+</tr>
+<tr class="row-even"><td><p>4</p></td>
+<td><p>Tx double complex</p></td>
+<td><p>scalar</p></td>
+<td><p>41</p></td>
+<td><p>-</p></td>
+<td><p>1.0x</p></td>
+</tr>
+<tr class="row-odd"><td><p>4</p></td>
+<td><p>Tx double complex</p></td>
+<td><p>neon</p></td>
+<td><p>77</p></td>
+<td><p>-</p></td>
+<td><p>1.9x</p></td>
+</tr>
+<tr class="row-even"><td><p>8</p></td>
+<td><p>int16 real</p></td>
+<td><p>scalar</p></td>
+<td><p>44</p></td>
+<td><p>-</p></td>
+<td><p>1.0x</p></td>
+</tr>
+<tr class="row-odd"><td><p>8</p></td>
+<td><p>int16 real</p></td>
+<td><p>neon</p></td>
+<td><p>86</p></td>
+<td><p>-</p></td>
+<td><p>2.0x</p></td>
+</tr>
+<tr class="row-even"><td><p>8</p></td>
+<td><p>int16 complex</p></td>
+<td><p>scalar</p></td>
+<td><p>44</p></td>
+<td><p>-</p></td>
+<td><p>1.0x</p></td>
+</tr>
+<tr class="row-odd"><td><p>8</p></td>
+<td><p>int16 complex</p></td>
+<td><p>neon</p></td>
+<td><p>124</p></td>
+<td><p>-</p></td>
+<td><p>2.8x</p></td>
+</tr>
+<tr class="row-even"><td><p>8</p></td>
+<td><p>single complex</p></td>
+<td><p>scalar</p></td>
+<td><p>30</p></td>
+<td><p>-</p></td>
+<td><p>1.0x</p></td>
+</tr>
+<tr class="row-odd"><td><p>8</p></td>
+<td><p>single complex</p></td>
+<td><p>neon</p></td>
+<td><p>46</p></td>
+<td><p>-</p></td>
+<td><p>1.5x</p></td>
+</tr>
+<tr class="row-even"><td><p>8</p></td>
+<td><p>double complex</p></td>
+<td><p>scalar</p></td>
+<td><p>27</p></td>
+<td><p>-</p></td>
+<td><p>1.0x</p></td>
+</tr>
+<tr class="row-odd"><td><p>8</p></td>
+<td><p>double complex</p></td>
+<td><p>neon</p></td>
+<td><p>30</p></td>
+<td><p>-</p></td>
+<td><p>1.1x</p></td>
+</tr>
+<tr class="row-even"><td><p>8</p></td>
+<td><p>Tx double complex</p></td>
+<td><p>scalar</p></td>
+<td><p>20</p></td>
+<td><p>-</p></td>
+<td><p>1.0x</p></td>
+</tr>
+<tr class="row-odd"><td><p>8</p></td>
+<td><p>Tx double complex</p></td>
+<td><p>neon</p></td>
+<td><p>39</p></td>
+<td><p>-</p></td>
+<td><p>1.9x</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+<section id="blocks-of-2-20-samples">
+<h3>Blocks of 2^20 samples<a class="headerlink" href="#blocks-of-2-20-samples" title="Link to this heading"></a></h3>
+<div class="table-wrapper colwidths-auto docutils container">
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>channels</p></th>
+<th class="head"><p>host array</p></th>
+<th class="head"><p>backend</p></th>
+<th class="head"><p>MS/s per channel</p></th>
+<th class="head"><p>vs libiio</p></th>
+<th class="head"><p>vs scalar</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>2</p></td>
+<td><p>int16 real</p></td>
+<td><p>scalar</p></td>
+<td><p>180</p></td>
+<td><p>-</p></td>
+<td><p>1.0x</p></td>
+</tr>
+<tr class="row-odd"><td><p>2</p></td>
+<td><p>int16 real</p></td>
+<td><p>neon</p></td>
+<td><p>378</p></td>
+<td><p>-</p></td>
+<td><p>2.1x</p></td>
+</tr>
+<tr class="row-even"><td><p>2</p></td>
+<td><p>int16 complex</p></td>
+<td><p>scalar</p></td>
+<td><p>144</p></td>
+<td><p>-</p></td>
+<td><p>1.0x</p></td>
+</tr>
+<tr class="row-odd"><td><p>2</p></td>
+<td><p>int16 complex</p></td>
+<td><p>neon</p></td>
+<td><p>677</p></td>
+<td><p>-</p></td>
+<td><p>4.7x</p></td>
+</tr>
+<tr class="row-even"><td><p>2</p></td>
+<td><p>single complex</p></td>
+<td><p>scalar</p></td>
+<td><p>91</p></td>
+<td><p>-</p></td>
+<td><p>1.0x</p></td>
+</tr>
+<tr class="row-odd"><td><p>2</p></td>
+<td><p>single complex</p></td>
+<td><p>neon</p></td>
+<td><p>222</p></td>
+<td><p>-</p></td>
+<td><p>2.4x</p></td>
+</tr>
+<tr class="row-even"><td><p>2</p></td>
+<td><p>double complex</p></td>
+<td><p>scalar</p></td>
+<td><p>49</p></td>
+<td><p>-</p></td>
+<td><p>1.0x</p></td>
+</tr>
+<tr class="row-odd"><td><p>2</p></td>
+<td><p>double complex</p></td>
+<td><p>neon</p></td>
+<td><p>139</p></td>
+<td><p>-</p></td>
+<td><p>2.8x</p></td>
+</tr>
+<tr class="row-even"><td><p>2</p></td>
+<td><p>Tx double complex</p></td>
+<td><p>scalar</p></td>
+<td><p>74</p></td>
+<td><p>-</p></td>
+<td><p>1.0x</p></td>
+</tr>
+<tr class="row-odd"><td><p>2</p></td>
+<td><p>Tx double complex</p></td>
+<td><p>neon</p></td>
+<td><p>154</p></td>
+<td><p>-</p></td>
+<td><p>2.1x</p></td>
+</tr>
+<tr class="row-even"><td><p>4</p></td>
+<td><p>int16 real</p></td>
+<td><p>scalar</p></td>
+<td><p>88</p></td>
+<td><p>-</p></td>
+<td><p>1.0x</p></td>
+</tr>
+<tr class="row-odd"><td><p>4</p></td>
+<td><p>int16 real</p></td>
+<td><p>neon</p></td>
+<td><p>109</p></td>
+<td><p>-</p></td>
+<td><p>1.2x</p></td>
+</tr>
+<tr class="row-even"><td><p>4</p></td>
+<td><p>int16 complex</p></td>
+<td><p>scalar</p></td>
+<td><p>51</p></td>
+<td><p>-</p></td>
+<td><p>1.0x</p></td>
+</tr>
+<tr class="row-odd"><td><p>4</p></td>
+<td><p>int16 complex</p></td>
+<td><p>neon</p></td>
+<td><p>202</p></td>
+<td><p>-</p></td>
+<td><p>4.0x</p></td>
+</tr>
+<tr class="row-even"><td><p>4</p></td>
+<td><p>single complex</p></td>
+<td><p>scalar</p></td>
+<td><p>37</p></td>
+<td><p>-</p></td>
+<td><p>1.0x</p></td>
+</tr>
+<tr class="row-odd"><td><p>4</p></td>
+<td><p>single complex</p></td>
+<td><p>neon</p></td>
+<td><p>91</p></td>
+<td><p>-</p></td>
+<td><p>2.4x</p></td>
+</tr>
+<tr class="row-even"><td><p>4</p></td>
+<td><p>double complex</p></td>
+<td><p>scalar</p></td>
+<td><p>22</p></td>
+<td><p>-</p></td>
+<td><p>1.0x</p></td>
+</tr>
+<tr class="row-odd"><td><p>4</p></td>
+<td><p>double complex</p></td>
+<td><p>neon</p></td>
+<td><p>58</p></td>
+<td><p>-</p></td>
+<td><p>2.7x</p></td>
+</tr>
+<tr class="row-even"><td><p>4</p></td>
+<td><p>Tx double complex</p></td>
+<td><p>scalar</p></td>
+<td><p>31</p></td>
+<td><p>-</p></td>
+<td><p>1.0x</p></td>
+</tr>
+<tr class="row-odd"><td><p>4</p></td>
+<td><p>Tx double complex</p></td>
+<td><p>neon</p></td>
+<td><p>62</p></td>
+<td><p>-</p></td>
+<td><p>2.0x</p></td>
+</tr>
+<tr class="row-even"><td><p>8</p></td>
+<td><p>int16 real</p></td>
+<td><p>scalar</p></td>
+<td><p>29</p></td>
+<td><p>-</p></td>
+<td><p>1.0x</p></td>
+</tr>
+<tr class="row-odd"><td><p>8</p></td>
+<td><p>int16 real</p></td>
+<td><p>neon</p></td>
+<td><p>29</p></td>
+<td><p>-</p></td>
+<td><p>1.0x</p></td>
+</tr>
+<tr class="row-even"><td><p>8</p></td>
+<td><p>int16 complex</p></td>
+<td><p>scalar</p></td>
+<td><p>21</p></td>
+<td><p>-</p></td>
+<td><p>1.0x</p></td>
+</tr>
+<tr class="row-odd"><td><p>8</p></td>
+<td><p>int16 complex</p></td>
+<td><p>neon</p></td>
+<td><p>55</p></td>
+<td><p>-</p></td>
+<td><p>2.7x</p></td>
+</tr>
+<tr class="row-even"><td><p>8</p></td>
+<td><p>single complex</p></td>
+<td><p>scalar</p></td>
+<td><p>15</p></td>
+<td><p>-</p></td>
+<td><p>1.0x</p></td>
+</tr>
+<tr class="row-odd"><td><p>8</p></td>
+<td><p>single complex</p></td>
+<td><p>neon</p></td>
+<td><p>44</p></td>
+<td><p>-</p></td>
+<td><p>2.9x</p></td>
+</tr>
+<tr class="row-even"><td><p>8</p></td>
+<td><p>double complex</p></td>
+<td><p>scalar</p></td>
+<td><p>10</p></td>
+<td><p>-</p></td>
+<td><p>1.0x</p></td>
+</tr>
+<tr class="row-odd"><td><p>8</p></td>
+<td><p>double complex</p></td>
+<td><p>neon</p></td>
+<td><p>29</p></td>
+<td><p>-</p></td>
+<td><p>3.0x</p></td>
+</tr>
+<tr class="row-even"><td><p>8</p></td>
+<td><p>Tx double complex</p></td>
+<td><p>scalar</p></td>
+<td><p>9</p></td>
+<td><p>-</p></td>
+<td><p>1.0x</p></td>
+</tr>
+<tr class="row-odd"><td><p>8</p></td>
+<td><p>Tx double complex</p></td>
+<td><p>neon</p></td>
+<td><p>18</p></td>
+<td><p>-</p></td>
+<td><p>2.0x</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+</section>
+<section id="matlab-fast-path-emu-github-hosted-runner">
+<h2>MATLAB fast path (emu, GitHub-hosted runner)<a class="headerlink" href="#matlab-fast-path-emu-github-hosted-runner" title="Link to this heading"></a></h2>
+<p><code class="docutils literal notranslate"><span class="pre">iio.RxStream</span></code> against the conversion written in M code, measured by the test
+<code class="docutils literal notranslate"><span class="pre">matlab/tests/tTiming.m</span></code> in CI run
+<a class="icon link reference external" href="https://github.com/tfcollins/libiio-conv/actions/runs/43977125124" target="_blank">43977125124</a> on
+<code class="docutils literal notranslate"><span class="pre">ubuntu-24.04</span></code> hosted runners (the CPU model of each runner is the <code class="docutils literal notranslate"><span class="pre">Runner</span> <span class="pre">CPU:</span></code> line of that
+job’s summary “MATLAB fast path timing”). One frame is 262144 samples of 2 channels of 16 bit
+(one I/Q pair); each value is the median of 30 frames after 5 warm-up frames.</p>
+<div class="table-wrapper colwidths-auto docutils container">
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>path</p></th>
+<th class="head"><p>R2025b ms per frame</p></th>
+<th class="head"><p>R2025b MS/s</p></th>
+<th class="head"><p>R2023b ms per frame</p></th>
+<th class="head"><p>R2023b MS/s</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">fast_int16_complex</span></code>: <code class="docutils literal notranslate"><span class="pre">RxStream</span></code> returns complex int16</p></td>
+<td><p>0.090</p></td>
+<td><p>2929.0</p></td>
+<td><p>0.142</p></td>
+<td><p>1839.6</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">mcode_int16_complex</span></code>: raw int16 from the stream, then transpose, <code class="docutils literal notranslate"><span class="pre">complex()</span></code> of the two rows, transpose</p></td>
+<td><p>0.875</p></td>
+<td><p>299.6</p></td>
+<td><p>1.120</p></td>
+<td><p>234.1</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">fast_double_fullscale</span></code>: <code class="docutils literal notranslate"><span class="pre">RxStream</span></code> returns complex double scaled to full scale</p></td>
+<td><p>0.135</p></td>
+<td><p>1949.0</p></td>
+<td><p>0.201</p></td>
+<td><p>1304.2</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">mcode_double_fullscale</span></code>: the M-code path above, then <code class="docutils literal notranslate"><span class="pre">double(out)</span> <span class="pre">/</span> <span class="pre">2048</span></code></p></td>
+<td><p>2.259</p></td>
+<td><p>116.1</p></td>
+<td><p>2.703</p></td>
+<td><p>97.0</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="table-wrapper colwidths-auto docutils container">
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>ratio (M code / fast path)</p></th>
+<th class="head"><p>R2025b</p></th>
+<th class="head"><p>R2023b</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>complex int16</p></td>
+<td><p>9.78</p></td>
+<td><p>7.86</p></td>
+</tr>
+<tr class="row-odd"><td><p>complex double, full scale</p></td>
+<td><p>16.79</p></td>
+<td><p>13.45</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>How to read this:</p>
+<ul class="simple">
+<li><p>Every time includes the emu backend reading the 1 MiB frame from its data file, the same
+in all four paths. No MS/s value here is a device throughput, and the ratios understate the
+ratio of the conversions alone.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">mcode_int16_complex</span></code> keeps int16. The receive step of the ADI toolboxes
+(<code class="docutils literal notranslate"><span class="pre">adi.common.Rx</span></code>) also allocates a complex double matrix and assigns into it, so this path
+is a lower bound of the toolbox step, not the toolbox step itself.</p></li>
+<li><p>The two releases ran on two different runners, so the columns compare paths within a
+release, not the releases with each other.</p></li>
+<li><p>Shared runners are noisy; the test asserts values, never a time.</p></li>
+</ul>
+</section>
+<section id="stream-layer-on-hardware-network-backend">
+<h2>Stream layer on hardware (network backend)<a class="headerlink" href="#stream-layer-on-hardware-network-backend" title="Link to this heading"></a></h2>
+<p>One receive-only run on an ADRV9361-Z7035 (AD9361, 2 Rx channels of 16-bit I and Q) over
+the <code class="docutils literal notranslate"><span class="pre">ip:</span></code> backend, 2026-11-23. Program, script and raw output are in <code class="docutils literal notranslate"><span class="pre">bench/hw-stream/</span></code>.</p>
+<ul class="simple">
+<li><p>Library: libiio-conv at commit <code class="docutils literal notranslate"><span class="pre">24ee124</span></code>, Release build; client libiio 1.1 (the pinned
+commit); the board runs iiod 0.26, so this is the legacy protocol path.</p></li>
+<li><p>Radio as found and not changed: 30.72 MS/s, 18 MHz bandwidth, LO 2.4 GHz. No attribute
+was written, nothing was transmitted.</p></li>
+<li><p>Stream settings: device <code class="docutils literal notranslate"><span class="pre">cf-ad9361-lpc</span></code>, <code class="docutils literal notranslate"><span class="pre">voltage0</span></code> and <code class="docutils literal notranslate"><span class="pre">voltage1</span></code> as one complex column,
+double, no scaling, 4 blocks. These are the settings the receive classes of the MATLAB
+toolbox port ask for.</p></li>
+<li><p>50 frames per case, each case run twice (run 1 / run 2). Every case returned 50 valid
+frames. “Plain libiio” is a dequeue/enqueue loop on <code class="docutils literal notranslate"><span class="pre">iio_block</span></code> with no conversion.</p></li>
+</ul>
+<p>Mean time per frame in ms:</p>
+<div class="table-wrapper colwidths-auto docutils container">
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>samples per frame</p></th>
+<th class="head"><p>stream, timeout 5000 ms (1 ms polling)</p></th>
+<th class="head"><p>stream, timeout -1 (blocking)</p></th>
+<th class="head"><p>plain libiio</p></th>
+<th class="head"><p>achieved rate</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>1024</p></td>
+<td><p>0.477 / 0.452</p></td>
+<td><p>0.448 / 0.449</p></td>
+<td><p>0.456 / 0.450</p></td>
+<td><p>2.3 MS/s</p></td>
+</tr>
+<tr class="row-odd"><td><p>16384</p></td>
+<td><p>1.458 / 1.478</p></td>
+<td><p>1.467 / 1.483</p></td>
+<td><p>1.531 / 1.525</p></td>
+<td><p>11 MS/s</p></td>
+</tr>
+<tr class="row-even"><td><p>262144</p></td>
+<td><p>17.82 / 18.04</p></td>
+<td><p>18.00 / 17.98</p></td>
+<td><p>17.57 / 18.04</p></td>
+<td><p>14.7 MS/s</p></td>
+</tr>
+<tr class="row-odd"><td><p>1048576</p></td>
+<td><p>69.82 / 69.44</p></td>
+<td><p>68.40 / 69.79</p></td>
+<td><p>69.63 / 69.12</p></td>
+<td><p>15.2 MS/s</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<ul class="simple">
+<li><p>The stream layer is within about 3% of the plain loop at every size, which is also the
+spread between the two runs. The link dominates; the conversion does not show.</p></li>
+<li><p>Polling and blocking waits have the same mean. With polling and small frames the median
+is far below the mean (0.008 ms against 0.48 ms at 1024): some reads return at once and
+others wait one 1 ms step.</p></li>
+<li><p>Process CPU time is 18% to 23% of wall time for the stream cases and 12% to 21% for the
+plain loop.</p></li>
+<li><p>The link tops out near 15.2 MS/s (about 61 MB/s), half of the 30.72 MS/s the board
+produces, for the stream layer and for plain libiio alike. At this sample rate
+consecutive frames are therefore not contiguous in time.</p></li>
+<li><p>Closing takes longer with larger frames, up to about 58 ms at 1048576 samples.</p></li>
+<li><p>Worst-frame times vary by up to a factor of 2 between runs; the runs are short (50
+frames).</p></li>
+</ul>
+<p>Caveats: one board, one link, one day; receive only; 50 frames per case. “Achieved rate”
+leaves out the first 4 frames, which are captured before the first read.</p>
+<p>To repeat it (libiio-conv built in <code class="docutils literal notranslate"><span class="pre">build/</span></code>, pinned libiio in <code class="docutils literal notranslate"><span class="pre">deps/install</span></code>):</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>gcc -O2 -Iinclude -Ideps/install/include bench/hw-stream/rxbench.c \
+    -o bench/hw-stream/rxbench -Lbuild -liio-conv -Ldeps/install/lib -liio -lm \
+    -Wl,-rpath,$PWD/build -Wl,-rpath,$PWD/deps/install/lib
+bench/hw-stream/run.sh ip:&lt;board&gt;
+</pre></div>
+</div>
+<p><code class="docutils literal notranslate"><span class="pre">rxbench</span> <span class="pre">info</span> <span class="pre">&lt;uri&gt;</span></code> prints the devices and the radio settings without creating a buffer.</p>
+<section id="as-a-scheduled-check">
+<h3>As a scheduled check<a class="headerlink" href="#as-a-scheduled-check" title="Link to this heading"></a></h3>
+<p><code class="docutils literal notranslate"><span class="pre">.github/workflows/hw-test.yml</span></code> (“Hardware timing”) repeats this run on the same board
+model every week and on dispatch, and fails when the stream layer falls behind. It runs
+<code class="docutils literal notranslate"><span class="pre">bench/hw-stream/hw-run.sh</span></code>, which has labgrid boot the board on its catalog image, runs
+<code class="docutils literal notranslate"><span class="pre">run.sh</span></code>, powers the board off and then applies <code class="docutils literal notranslate"><span class="pre">bench/hw-stream/check_results.py</span></code>:</p>
+<ul class="simple">
+<li><p>completeness: every case of <code class="docutils literal notranslate"><span class="pre">run.sh</span></code> is there for every pass, ran to the end, read all
+its frames with none invalid, ended on live data, and <code class="docutils literal notranslate"><span class="pre">rxbench</span></code> printed no error;</p></li>
+<li><p>rate: for each frame size and each of the two timeout settings, the best steady rate of
+the stream layer is at most 10 % behind the best steady rate of the plain libiio loop of
+the same session (<code class="docutils literal notranslate"><span class="pre">--margin</span></code>), and at most 50 % above it (<code class="docutils literal notranslate"><span class="pre">--ahead</span></code>);</p></li>
+<li><p>CPU: at 262144 samples per frame and more, the median CPU time per frame of the stream
+layer is at most 1.75 times that of the plain loop (<code class="docutils literal notranslate"><span class="pre">--cpu-ratio</span></code>);</p></li>
+<li><p>a coarse guard: the median steady rate of the stream layer is at least 60 % of that of
+the plain loop;</p></li>
+<li><p>close: the median time to close the stream is at most twice that of the plain loop plus
+5 ms.</p></li>
+</ul>
+<p>All limits are relative to the plain loop measured in the same session, so they hold on
+any link and any board image; none is a limit on an absolute rate.</p>
+<ul class="simple">
+<li><p>The link is the bottleneck of this measurement (about 15 MS/s for a radio at
+30.72 MS/s), so the rate limits see a stream layer that stalls or loses frames, not one
+that only costs more CPU. The CPU limit is the one that sees a slower conversion: CPU
+time per frame does not depend on the link. In three sessions the ratio was 1.13 to
+1.47 (the stream layer converts to double, the plain loop converts nothing).</p></li>
+<li><p>The lab link is shared. On a busy day single passes of both loops ranged from 5 to
+14.7 MS/s at 262144 samples per frame. Other traffic only ever makes a pass slower, so
+the best pass of each case is compared, and the scheduled job runs seven passes. With
+two passes on a busy link the rate limit failed from noise alone.</p></li>
+<li><p>The limits were set from a few sessions; how often a healthy run fails on a busy link
+is not known yet.</p></li>
+</ul>
+<p>The job needs a self-hosted lab runner and is skipped outside the organisation that owns
+the runner pool. The workflow has no <code class="docutils literal notranslate"><span class="pre">push</span></code> or <code class="docutils literal notranslate"><span class="pre">pull_request</span></code> trigger. The coordinator
+address and the other lab facts come from the runner’s environment. <code class="docutils literal notranslate"><span class="pre">redact.py</span></code> takes
+IP and MAC addresses, <code class="docutils literal notranslate"><span class="pre">.local</span></code> names, serial numbers and the host and place names listed
+in <code class="docutils literal notranslate"><span class="pre">IIO_CONV_LAB_REDACT</span></code> out of the session log and the results before they are printed
+or uploaded; <code class="docutils literal notranslate"><span class="pre">hw-run.sh</span></code> refuses to run without that list and deletes its outputs when
+the redaction fails. The build steps of the job are not redacted and print the runner’s
+workspace path. <code class="docutils literal notranslate"><span class="pre">test_check_results.py</span></code> tests the checker and the redaction without
+hardware and runs in the hosted CI.</p>
+</section>
+</section>
+<section id="reading-the-numbers">
+<h2>Reading the numbers<a class="headerlink" href="#reading-the-numbers" title="Link to this heading"></a></h2>
+<ul class="simple">
+<li><p>The gain over libiio’s per-sample conversion is 4x to 18x even for the
+scalar backend, because the format is resolved once per block instead of
+once per sample. Most of that is the cost of one call into libiio per
+sample, not arithmetic.</p></li>
+<li><p>SIMD adds 1.2x to 9.5x on top on x86-64 (13x to 167x over libiio in total)
+and 1.0x to 4.7x on the Cortex-A72. The 1.0x case is eight strided int16
+channels in 2^20-sample blocks on the Pi, where memory traffic dominates.</p></li>
+<li><p>Block size matters. With blocks that fit in the cache, AVX-512 is clearly
+ahead of AVX2; with 2^20-sample blocks every backend is limited by memory
+traffic and they converge.</p></li>
+<li><p>Strided single-channel reads (“int16 real”) gain least from SIMD: samples
+are picked up one at a time before being converted as a vector. For that
+case the AVX-512 backend deliberately uses the AVX2 kernels, which measured
+faster.</p></li>
+<li><p>On the Cortex-A72 the double-precision paths gain least in cache (two
+doubles per vector).</p></li>
+</ul>
+</section>
+<section id="caveats">
+<h2>Caveats<a class="headerlink" href="#caveats" title="Link to this heading"></a></h2>
+<ul class="simple">
+<li><p>These are in-memory conversion rates, not end-to-end streaming rates.</p></li>
+<li><p>The libiio baseline pays for a call into libiio per sample (a
+RelWithDebInfo, -O2 build) and a second pass over a temporary.</p></li>
+<li><p>Runs are not pinned to a core and always execute in the same order.</p></li>
+<li><p>One machine per architecture.</p></li>
+</ul>
+</section>
+</section>
+
+
+          </div>
+              <div class="related">
+                &nbsp;
+    <a href="matlab.html" title="Previous document (Alt+Shift+LeftArrow)" class="prev">MATLAB bindings for libiio v1</a>
+    <div></div>
+              </div>
+          
+        </div>
+      </div>
+  </div>
+
+  <label id="cancel-area-show-toc" for="input-show-toc"></label>
+  <label id="cancel-area-show-localtoc" for="input-show-localtoc"></label>
+    <footer>
+      &#169;2026, libiio-conv contributors
+      
+      |
+      Made with <a href="https://www.sphinx-doc.org/">Sphinx</a>
+      &amp; <a href="https://github.com/analogdevicesinc/doctools">Doctools</a>
+      
+    </footer>
+  </body>
+</html>

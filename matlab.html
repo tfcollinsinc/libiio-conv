@@ -1,0 +1,1387 @@
+<!DOCTYPE html>
+
+<html lang="en" data-content_root="./">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta content="Package iio: handle classes over one MEX file, iio_mex, that reach the public functions of libiio v1’s iio.h, plus a receive and a transmit class (iio.RxStream, iio.TxStream) that move one frame per call straight into and out of a MATLAB array through libiio-conv." name="description" />
+
+    <title>MATLAB bindings for libiio v1 &#8212; libiio-conv</title>
+    <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=8e8a900e" />
+    <link rel="stylesheet" type="text/css" href="_static/app.min.css?v=7db40558" />
+    <script async="async" src="_static/app.umd.js?v=2fe15c61"></script>
+    <link rel="index" title="Index" href="genindex.html" />
+    <link rel="search" title="Search" href="search.html" />
+    <link rel="next" title="Benchmarks" href="benchmarks.html" />
+    <link rel="prev" title="libiio-conv" href="index.html" />
+   
+  
+  
+  
+  <meta name="repository" content="libiio-conv">
+  <meta name="version" content="">
+  
+    <meta name="page_source_suffix" content=".md">
+  
+  
+  
+
+
+<style>
+  body {
+    
+  }
+
+  body.dark {
+    
+  }
+
+  @media (prefers-color-scheme: dark) {
+    body:not(.light) {
+      
+    }
+  }
+</style>
+  </head>
+  
+    <body>
+  
+  <input type="checkbox" id="input-show-toc">
+  <input type="checkbox" id="input-show-localtoc">
+  <input type="checkbox" id="input-show-repotoc">
+
+  
+  <div class="search-area">
+    <form action="" method="get">
+      <input type="text" name="q" aria-labelledby="search-documentation" value="" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" role="search" placeholder="Search"/>
+      <button class="icon"></button>
+    </form>
+  </div>
+  
+
+  <header>
+    <div id="left">
+      <label id="show-sidebar" class="icon" for="input-show-toc" title="Show/hide index"></label>
+    </div>
+    <div id="right">
+      <span>
+        <a id="logo-org" href="https://developer.analog.com/" aria-label="Analog Devices Inc. landing page"></a>
+        <div class="vertical-divider"></div>
+        
+        <label id="show-repotoc" for="input-show-repotoc" title="Show/hide docs">Documentation</label>
+        
+        <a id="logo" href="index.html">
+          <div>libiio-conv</div>
+        </a>
+      </span>
+      <span class="reverse">
+        <label id="show-localtoc" class="icon" for="input-show-localtoc" title="Show/hide contents"></label>
+      </span>
+    </div>
+  </header>
+
+
+  <div class="repotoc-tree overlay">
+    <root/>
+
+  </div>
+    <div class="localtoc">
+      <div class="tocwrapper">
+        <div class="header localtoc-header">
+          <a id="scroll-up" href="#top-anchor" title="Back to top"></a>
+        </div>
+        <nav>
+          <ul>
+<li><a class="reference internal" href="#">MATLAB bindings for libiio v1</a><ul>
+<li><a class="reference internal" href="#requirements">Requirements</a></li>
+<li><a class="reference internal" href="#build">Build</a></li>
+<li><a class="reference internal" href="#quick-start">Quick start</a></li>
+<li><a class="reference internal" href="#object-model-and-lifetime">Object model and lifetime</a></li>
+<li><a class="reference internal" href="#attributes">Attributes</a></li>
+<li><a class="reference internal" href="#fast-path">Fast path</a></li>
+<li><a class="reference internal" href="#low-level-data-path">Low-level data path</a></li>
+<li><a class="reference internal" href="#errors">Errors</a></li>
+<li><a class="reference internal" href="#class-reference">Class reference</a></li>
+<li><a class="reference internal" href="#coming-from-libiio-v0">Coming from libiio v0</a></li>
+<li><a class="reference internal" href="#differences-from-the-toolboxes-data-path">Differences from the toolboxes’ data path</a></li>
+<li><a class="reference internal" href="#limitations">Limitations</a></li>
+<li><a class="reference internal" href="#testing">Testing</a></li>
+<li><a class="reference internal" href="#troubleshooting">Troubleshooting</a></li>
+</ul>
+</li>
+</ul>
+
+        </nav>
+      </div>
+    </div>
+
+  
+      <div class="sphinxsidebar" role="navigation" aria-label="Main">
+        <div class="sphinxsidebarwrapper">
+    <a id="no-logo" href="index.html">
+      libiio-conv
+    </a><input id="input-switch-toc" type="checkbox">
+<label id="show-repotoc" for="input-switch-toc">
+All content
+</label>
+<label id="show-toc" for="input-switch-toc">
+Content on this topic
+</label>
+<div class="repotoc-tree">
+  <root/>
+
+</div>
+<div class="toc-tree">
+  <ul class="current">
+<li class="toctree-l1 current"><a class="current reference internal" href="#">MATLAB bindings for libiio v1</a></li>
+<li class="toctree-l1"><a class="reference internal" href="benchmarks.html">Benchmarks</a></li>
+</ul>
+
+
+</div>
+        </div>
+      </div>
+
+  <div class="document">
+      <div class="documentwrapper">
+        <div class="bodywrapper" id="top-anchor">
+          <div class="body-header">
+  <nav class="breadcrumb empty"><ol></ol></nav>
+</div>
+          <div class="body" role="main">
+            
+  <section id="matlab-bindings-for-libiio-v1">
+<h1>MATLAB bindings for libiio v1<a class="headerlink" href="#matlab-bindings-for-libiio-v1" title="Link to this heading"></a></h1>
+<p>Package <code class="docutils literal notranslate"><span class="pre">iio</span></code>: handle classes over one MEX file, <code class="docutils literal notranslate"><span class="pre">iio_mex</span></code>, that reach the
+public functions of libiio v1’s <code class="docutils literal notranslate"><span class="pre">iio.h</span></code>, plus a receive and a transmit class
+(<code class="docutils literal notranslate"><span class="pre">iio.RxStream</span></code>, <code class="docutils literal notranslate"><span class="pre">iio.TxStream</span></code>) that move one frame per call straight into
+and out of a MATLAB array through libiio-conv.</p>
+<p>The bindings are tested on libiio’s emulation backend (<code class="docutils literal notranslate"><span class="pre">emu:</span></code>), on its <code class="docutils literal notranslate"><span class="pre">xml:</span></code>
+backend and on a scripted test backend, in MATLAB R2025b and R2023b. They have
+not been run on hardware yet; see <a class="reference internal" href="#limitations">Limitations</a>.</p>
+<section id="requirements">
+<h2>Requirements<a class="headerlink" href="#requirements" title="Link to this heading"></a></h2>
+<ul class="simple">
+<li><p>Linux x86-64 (the MEX file is <code class="docutils literal notranslate"><span class="pre">iio_mex.mexa64</span></code>)</p></li>
+<li><p>MATLAB R2023b or later (tested: R2023b and R2025b); base MATLAB only, no
+toolbox</p></li>
+<li><p>GCC, CMake 3.20 or later, Ninja, Python 3 (used at build time)</p></li>
+<li><p>what <code class="docutils literal notranslate"><span class="pre">deps/build-libiio.sh</span></code> needs to build libiio: git, and the packages
+the CI job installs, <code class="docutils literal notranslate"><span class="pre">libxml2-dev</span> <span class="pre">libzstd-dev</span> <span class="pre">bison</span> <span class="pre">flex</span></code></p></li>
+</ul>
+<p>libiio v1 is not taken from the system. <code class="docutils literal notranslate"><span class="pre">deps/build-libiio.sh</span></code> builds the
+pinned commit into <code class="docutils literal notranslate"><span class="pre">deps/install</span></code>, and the MEX file is linked against that
+copy.</p>
+<p>The pinned libiio is built with the backends <code class="docutils literal notranslate"><span class="pre">local</span></code>, <code class="docutils literal notranslate"><span class="pre">ip</span></code>, <code class="docutils literal notranslate"><span class="pre">emu</span></code> and <code class="docutils literal notranslate"><span class="pre">xml</span></code>.
+It has no <code class="docutils literal notranslate"><span class="pre">usb:</span></code> and no <code class="docutils literal notranslate"><span class="pre">serial:</span></code> backend, and no DNS-SD, so a scan finds
+local contexts only: reach a device by its address (<code class="docutils literal notranslate"><span class="pre">ip:192.168.2.1</span></code>).</p>
+</section>
+<section id="build">
+<h2>Build<a class="headerlink" href="#build" title="Link to this heading"></a></h2>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>deps/build-libiio.sh
+cmake -S . -B build -G Ninja -DIIO_CONV_BUILD_MATLAB=ON -DMatlab_ROOT_DIR=&lt;root&gt;
+cmake --build build
+</pre></div>
+</div>
+<p><code class="docutils literal notranslate"><span class="pre">&lt;root&gt;</span></code> is the MATLAB installation, for example <code class="docutils literal notranslate"><span class="pre">/usr/local/MATLAB/R2025b</span></code>.
+MATLAB is not started by the build. The result is <code class="docutils literal notranslate"><span class="pre">matlab/iio_mex.mexa64</span></code>;
+<code class="docutils literal notranslate"><span class="pre">-DIIO_MEX_OUTPUT_DIR=&lt;dir&gt;</span></code> writes it elsewhere (every build directory
+writes that one file, so two builds at the same time each need their own).
+In MATLAB:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>addpath('&lt;repo&gt;/matlab')
+</pre></div>
+</div>
+<p>This MEX file is the one to hand out. It does not have the <code class="docutils literal notranslate"><span class="pre">test_*</span></code>
+commands, a scripted backend inside the MEX file that the MATLAB test suite
+uses: <code class="docutils literal notranslate"><span class="pre">-DIIO_CONV_MEX_TEST_HOOKS=ON</span></code> (default <code class="docutils literal notranslate"><span class="pre">OFF</span></code>) compiles them in, for a
+MEX file that runs the tests (see <a class="reference internal" href="#testing">Testing</a>).</p>
+<p><code class="docutils literal notranslate"><span class="pre">IIO_CONV_BUILD_MATLAB=ON</span></code> cannot be combined with <code class="docutils literal notranslate"><span class="pre">IIO_CONV_SANITIZE=ON</span></code>:
+MATLAB cannot load a sanitized MEX file.</p>
+</section>
+<section id="quick-start">
+<h2>Quick start<a class="headerlink" href="#quick-start" title="Link to this heading"></a></h2>
+<p>The names are those of an ADALM-Pluto; any device works the same way.</p>
+<div class="highlight-matlab notranslate"><div class="highlight"><pre><span></span><span class="n">ctx</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="n">iio</span><span class="p">.</span><span class="n">Context</span><span class="p">(</span><span class="s">"ip:192.168.2.1"</span><span class="p">);</span>
+
+<span class="c">% attribute: the receive LO frequency</span>
+<span class="n">phy</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="n">ctx</span><span class="p">.</span><span class="n">find_device</span><span class="p">(</span><span class="s">"ad9361-phy"</span><span class="p">);</span>
+<span class="n">lo</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="n">phy</span><span class="p">.</span><span class="n">find_channel</span><span class="p">(</span><span class="s">"altvoltage0"</span><span class="p">,</span><span class="w"> </span><span class="nb">true</span><span class="p">).</span><span class="n">find_attr</span><span class="p">(</span><span class="s">"frequency"</span><span class="p">);</span>
+<span class="n">lo</span><span class="p">.</span><span class="n">write</span><span class="p">(</span><span class="mi">2400000000</span><span class="p">);</span>
+<span class="nb">disp</span><span class="p">(</span><span class="n">lo</span><span class="p">.</span><span class="n">read</span><span class="p">())</span>
+
+<span class="c">% receive: one complex column, 16384 rows per call</span>
+<span class="n">rx</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="n">iio</span><span class="p">.</span><span class="n">RxStream</span><span class="p">(</span><span class="n">ctx</span><span class="p">.</span><span class="n">find_device</span><span class="p">(</span><span class="s">"cf-ad9361-lpc"</span><span class="p">),</span><span class="w"> </span><span class="p">[</span><span class="s">"voltage0"</span><span class="w"> </span><span class="s">"voltage1"</span><span class="p">],</span><span class="w"> </span><span class="k">...</span>
+<span class="w">    </span><span class="n">SamplesPerFrame</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="mi">16384</span><span class="p">,</span><span class="w"> </span><span class="n">OutputDataType</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s">"int16"</span><span class="p">,</span><span class="w"> </span><span class="n">Complex</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="nb">true</span><span class="p">);</span>
+<span class="p">[</span><span class="n">data</span><span class="p">,</span><span class="w"> </span><span class="n">valid</span><span class="p">]</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="n">rx</span><span class="p">.</span><span class="n">read</span><span class="p">();</span>
+
+<span class="c">% transmit: one frame, repeated until the stream is closed</span>
+<span class="n">tone</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="mf">0.5</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="nb">exp</span><span class="p">(</span>2<span class="nb">j</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="nb">pi</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="p">(</span><span class="mi">0</span><span class="p">:</span><span class="mi">16383</span><span class="p">).</span><span class="o">'</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="mi">64</span><span class="p">);</span>
+<span class="n">tx</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="n">iio</span><span class="p">.</span><span class="n">TxStream</span><span class="p">(</span><span class="n">ctx</span><span class="p">.</span><span class="n">find_device</span><span class="p">(</span><span class="s">"cf-ad9361-dds-core-lpc"</span><span class="p">),</span><span class="w"> </span><span class="p">[</span><span class="s">"voltage0"</span><span class="w"> </span><span class="s">"voltage1"</span><span class="p">],</span><span class="w"> </span><span class="k">...</span>
+<span class="w">    </span><span class="n">SamplesPerFrame</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="mi">16384</span><span class="p">,</span><span class="w"> </span><span class="n">Complex</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="nb">true</span><span class="p">,</span><span class="w"> </span><span class="n">Scale</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s">"fullscale"</span><span class="p">,</span><span class="w"> </span><span class="n">Cyclic</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="nb">true</span><span class="p">);</span>
+<span class="n">tx</span><span class="p">.</span><span class="n">write</span><span class="p">(</span><span class="n">tone</span><span class="p">);</span>
+</pre></div>
+</div>
+<p><code class="docutils literal notranslate"><span class="pre">matlab/examples</span></code> has five functions to start from, each with defaults for
+an ADALM-Pluto and a help text: <code class="docutils literal notranslate"><span class="pre">rx_capture</span></code>, <code class="docutils literal notranslate"><span class="pre">tx_cyclic</span></code>, <code class="docutils literal notranslate"><span class="pre">attributes</span></code>,
+<code class="docutils literal notranslate"><span class="pre">low_level_blocks</span></code> and <code class="docutils literal notranslate"><span class="pre">list_contexts</span></code> (<code class="docutils literal notranslate"><span class="pre">addpath('&lt;repo&gt;/matlab/examples')</span></code>).
+<code class="docutils literal notranslate"><span class="pre">list_contexts</span></code> scans the <code class="docutils literal notranslate"><span class="pre">local</span></code> backend unless told otherwise, the only
+one of this build that can scan.</p>
+<p><code class="docutils literal notranslate"><span class="pre">help</span> <span class="pre">iio.RxStream</span></code>, <code class="docutils literal notranslate"><span class="pre">help</span> <span class="pre">iio.Attr</span></code> and so on give the reference of each
+class. Members are named after the libiio C functions without their prefix
+(<code class="docutils literal notranslate"><span class="pre">find_device</span></code>, <code class="docutils literal notranslate"><span class="pre">read_longlong</span></code>); name-value options are written <code class="docutils literal notranslate"><span class="pre">LikeThis</span></code>.</p>
+</section>
+<section id="object-model-and-lifetime">
+<h2>Object model and lifetime<a class="headerlink" href="#object-model-and-lifetime" title="Link to this heading"></a></h2>
+<div class="table-wrapper colwidths-auto docutils container">
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Class</p></th>
+<th class="head"><p>Obtained from</p></th>
+<th class="head"><p>What it is</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">iio.Context</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">iio.Context(uri)</span></code></p></td>
+<td><p>one connection; owns everything below</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">iio.Device</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">ctx.devices</span></code>, <code class="docutils literal notranslate"><span class="pre">ctx.find_device</span></code></p></td>
+<td><p>a device of the context</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">iio.Channel</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">dev.channels</span></code>, <code class="docutils literal notranslate"><span class="pre">dev.find_channel</span></code></p></td>
+<td><p>a channel of a device</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">iio.Attr</span></code></p></td>
+<td><p>the <code class="docutils literal notranslate"><span class="pre">attrs</span></code> properties and <code class="docutils literal notranslate"><span class="pre">find_attr</span></code> methods</p></td>
+<td><p>an attribute of a context, device, channel or buffer</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">iio.Buffer</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">dev.buffers</span></code></p></td>
+<td><p>a buffer of a device, not yet open</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">iio.RxStream</span></code>, <code class="docutils literal notranslate"><span class="pre">iio.TxStream</span></code></p></td>
+<td><p>their constructors</p></td>
+<td><p>the fast path: one frame per call</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">iio.ChannelsMask</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">iio.ChannelsMask(dev)</span></code></p></td>
+<td><p>the channels a buffer streams</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">iio.BufferStream</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">buf.open(mask)</span></code></p></td>
+<td><p>an open buffer (low level)</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">iio.Block</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">bs.create_block(nbytes)</span></code>, <code class="docutils literal notranslate"><span class="pre">st.next()</span></code></p></td>
+<td><p>a block of samples (low level)</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">iio.Stream</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">buf.create_stream(mask,</span> <span class="pre">samples_count)</span></code></p></td>
+<td><p>libiio’s own stream helper</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">iio.EventStream</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">dev.create_event_stream()</span></code></p></td>
+<td><p>the events of a device</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>Package functions: <code class="docutils literal notranslate"><span class="pre">iio.version</span></code>, <code class="docutils literal notranslate"><span class="pre">iio.backends</span></code>, <code class="docutils literal notranslate"><span class="pre">iio.has_backend</span></code>,
+<code class="docutils literal notranslate"><span class="pre">iio.strerror</span></code>, <code class="docutils literal notranslate"><span class="pre">iio.scan_contexts</span></code>. <code class="docutils literal notranslate"><span class="pre">iio.scan_contexts()</span></code> and
+<code class="docutils literal notranslate"><span class="pre">iio.scan_contexts(&quot;&quot;)</span></code> both scan libiio’s default list of backends.</p>
+<p><code class="docutils literal notranslate"><span class="pre">iio.StreamTimeout</span></code> holds the two named values of the <code class="docutils literal notranslate"><span class="pre">Timeout</span></code> option of
+<code class="docutils literal notranslate"><span class="pre">iio.RxStream</span></code> and <code class="docutils literal notranslate"><span class="pre">iio.TxStream</span></code>; see <a class="reference internal" href="#fast-path">Fast path</a>.</p>
+<ul class="simple">
+<li><p>Every object is a MATLAB handle object that holds a number, the id of a
+libiio object inside the MEX file. No C pointer reaches MATLAB. <code class="docutils literal notranslate"><span class="pre">a</span> <span class="pre">==</span> <span class="pre">b</span></code>
+is true when both wrap the same libiio object.</p></li>
+<li><p>An object keeps the object it came from alive: a stream keeps its device,
+a device its context. A context is therefore destroyed when the last
+object that came from it is gone, or at once by <code class="docutils literal notranslate"><span class="pre">delete(ctx)</span></code>.</p></li>
+<li><p>Destroying a context destroys everything obtained from it, streams first.
+An object that is used after that raises <code class="docutils literal notranslate"><span class="pre">iio:EBADF</span></code>; deleting it is
+silent. Nothing has to be released in a particular order.</p></li>
+<li><p>A context is released by <code class="docutils literal notranslate"><span class="pre">delete(ctx)</span></code> or by going out of scope. Masks,
+blocks, <code class="docutils literal notranslate"><span class="pre">iio.Stream</span></code> and event streams are released the same way and also
+have <code class="docutils literal notranslate"><span class="pre">destroy</span></code>; buffer streams and the two fast-path streams have <code class="docutils literal notranslate"><span class="pre">close</span></code>.
+Calling these twice is harmless. Devices, channels, attributes and buffers
+belong to their context and are not released one by one.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">iio.internal.handle_count()</span></code> is the number of libiio objects the MEX file
+holds; <code class="docutils literal notranslate"><span class="pre">iio.internal.shutdown()</span></code> destroys them all, streams before
+contexts, and leaves every iio object in the workspace invalid
+(<code class="docutils literal notranslate"><span class="pre">iio:EBADF</span></code>). The same happens when MATLAB exits.</p></li>
+<li><p>The MEX file is locked while it holds an object, so <code class="docutils literal notranslate"><span class="pre">clear</span> <span class="pre">mex</span></code> does not
+unload it then, and the objects in the workspace keep working. (Each open
+buffer has a thread of libiio, which has to be gone before the code can be
+unloaded.) <code class="docutils literal notranslate"><span class="pre">clear</span> <span class="pre">all</span></code> deletes the workspace objects, which releases their
+libiio objects.</p></li>
+<li><p>After an <code class="docutils literal notranslate"><span class="pre">iio.RxStream</span></code> or <code class="docutils literal notranslate"><span class="pre">iio.TxStream</span></code> was closed, <code class="docutils literal notranslate"><span class="pre">handle_count</span></code> stays
+one above its value before the first stream was opened on that buffer: the
+entry of the buffer itself, which goes with the context.</p></li>
+<li><p>An argument that must be an iio object is checked, not converted: a device
+given where a mask belongs is an error of the <code class="docutils literal notranslate"><span class="pre">arguments</span></code> block (an
+identifier that starts with <code class="docutils literal notranslate"><span class="pre">MATLAB:</span></code>), raised before libiio is called.</p></li>
+<li><p>Masks, event streams and devices are kept in separate arrays. <code class="docutils literal notranslate"><span class="pre">[mask</span> <span class="pre">dev]</span></code>
+and <code class="docutils literal notranslate"><span class="pre">masks(2)</span> <span class="pre">=</span> <span class="pre">dev</span></code> are <code class="docutils literal notranslate"><span class="pre">iio.ChannelsMask(dev)</span></code> to MATLAB and create a
+second mask; <code class="docutils literal notranslate"><span class="pre">[es</span> <span class="pre">dev]</span></code> opens another event stream.</p></li>
+<li><p>Text arguments take <code class="docutils literal notranslate"><span class="pre">char</span></code> and <code class="docutils literal notranslate"><span class="pre">string</span></code> alike; text results are <code class="docutils literal notranslate"><span class="pre">char</span></code>,
+lists of text are cell arrays of <code class="docutils literal notranslate"><span class="pre">char</span></code>. A <code class="docutils literal notranslate"><span class="pre">find_*</span></code> method returns one
+object, or a 1-by-0 array of its class when nothing has that name.</p></li>
+</ul>
+</section>
+<section id="attributes">
+<h2>Attributes<a class="headerlink" href="#attributes" title="Link to this heading"></a></h2>
+<div class="highlight-matlab notranslate"><div class="highlight"><pre><span></span><span class="n">a</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="n">dev</span><span class="p">.</span><span class="n">find_attr</span><span class="p">(</span><span class="s">"sampling_frequency"</span><span class="p">);</span>
+<span class="n">a</span><span class="p">.</span><span class="n">read</span><span class="p">()</span><span class="w">              </span><span class="c">% char</span>
+<span class="n">a</span><span class="p">.</span><span class="n">read_longlong</span><span class="p">()</span><span class="w">     </span><span class="c">% int64</span>
+<span class="n">a</span><span class="p">.</span><span class="n">write</span><span class="p">(</span><span class="mi">30720000</span><span class="p">)</span><span class="w">     </span><span class="c">% by the class of the value, see below</span>
+<span class="n">a</span><span class="p">.</span><span class="n">value</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s">"manual"</span><span class="p">;</span><span class="w">   </span><span class="c">% the same as a.write("manual")</span>
+</pre></div>
+</div>
+<p><code class="docutils literal notranslate"><span class="pre">write(v)</span></code> chooses by the class of <code class="docutils literal notranslate"><span class="pre">v</span></code>: text goes to <code class="docutils literal notranslate"><span class="pre">write_string</span></code>, a
+<code class="docutils literal notranslate"><span class="pre">logical</span></code> to <code class="docutils literal notranslate"><span class="pre">write_bool</span></code>, an integer class or a whole-number floating-point
+scalar below 2^63 to <code class="docutils literal notranslate"><span class="pre">write_longlong</span></code> (so <code class="docutils literal notranslate"><span class="pre">2400000000</span></code> is sent as
+<code class="docutils literal notranslate"><span class="pre">2400000000</span></code>), anything else to <code class="docutils literal notranslate"><span class="pre">write_double</span></code>. 64-bit integers never pass
+through <code class="docutils literal notranslate"><span class="pre">double</span></code>: <code class="docutils literal notranslate"><span class="pre">read_longlong</span></code> returns <code class="docutils literal notranslate"><span class="pre">int64</span></code>, and <code class="docutils literal notranslate"><span class="pre">write_longlong</span></code> sends
+an <code class="docutils literal notranslate"><span class="pre">int64</span></code> or <code class="docutils literal notranslate"><span class="pre">uint64</span></code> value digit for digit; a fraction or a value outside
+the range of <code class="docutils literal notranslate"><span class="pre">int64</span></code> is <code class="docutils literal notranslate"><span class="pre">iio:EINVAL</span></code>.</p>
+<p>Four things to know:</p>
+<ol class="arabic simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">read()</span></code> returns text and is not exact for a value that is not UTF-8:
+invalid bytes become U+FFFD (<code class="docutils literal notranslate"><span class="pre">char(65533)</span></code>), and the text ends at the
+first zero byte. <code class="docutils literal notranslate"><span class="pre">read_raw()</span></code> returns the bytes as libiio counted them
+(for device, channel and buffer attributes including the terminating
+zero byte).</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">write_double(v)</span></code> (<code class="docutils literal notranslate"><span class="pre">Exact</span> <span class="pre">=</span> <span class="pre">true</span></code>, the default) sends the shortest text
+in fixed notation that reads back as exactly <code class="docutils literal notranslate"><span class="pre">v</span></code>. Every digit is sent, and
+the kernel truncates what a driver does not keep, where libiio’s <code class="docutils literal notranslate"><span class="pre">&quot;%f&quot;</span></code>
+(<code class="docutils literal notranslate"><span class="pre">Exact</span> <span class="pre">=</span> <span class="pre">false</span></code>) rounds to six decimals: round a computed value in MATLAB
+first. A value that needs more than 40 decimals is sent with an exponent,
+which a kernel driver refuses.</p></li>
+<li><p>Text with a zero character (<code class="docutils literal notranslate"><span class="pre">char(0)</span></code>) is refused with <code class="docutils literal notranslate"><span class="pre">iio:EINVAL</span></code>
+everywhere, in names as in values; it is never cut. Binary data is written
+with <code class="docutils literal notranslate"><span class="pre">write_raw</span></code>, which sends every element of a <code class="docutils literal notranslate"><span class="pre">uint8</span></code> vector.</p></li>
+<li><p>The bindings do not depend on the numeric locale of the MATLAB process
+(a decimal comma) and do not change it.</p></li>
+</ol>
+<p><code class="docutils literal notranslate"><span class="pre">get_range()</span></code> returns <code class="docutils literal notranslate"><span class="pre">[min</span> <span class="pre">step</span> <span class="pre">max]</span></code> and <code class="docutils literal notranslate"><span class="pre">get_available()</span></code> a cell array of
+<code class="docutils literal notranslate"><span class="pre">char</span></code> for an <code class="docutils literal notranslate"><span class="pre">_available</span></code> attribute. <code class="docutils literal notranslate"><span class="pre">dev.debug_attrs</span></code>, <code class="docutils literal notranslate"><span class="pre">dev.event_attrs</span></code>,
+<code class="docutils literal notranslate"><span class="pre">ch.event_attrs</span></code> and the matching <code class="docutils literal notranslate"><span class="pre">find_*</span></code> methods give the other attribute
+kinds; <code class="docutils literal notranslate"><span class="pre">dev.reg_read(addr)</span></code> and <code class="docutils literal notranslate"><span class="pre">dev.reg_write(addr,</span> <span class="pre">value)</span></code> reach registers.</p>
+</section>
+<section id="fast-path">
+<h2>Fast path<a class="headerlink" href="#fast-path" title="Link to this heading"></a></h2>
+<p><code class="docutils literal notranslate"><span class="pre">iio.RxStream(dev,</span> <span class="pre">channels,</span> <span class="pre">Name</span> <span class="pre">=</span> <span class="pre">Value)</span></code> opens a buffer of <code class="docutils literal notranslate"><span class="pre">dev</span></code> for input
+channels and starts capturing; <code class="docutils literal notranslate"><span class="pre">iio.TxStream(dev,</span> <span class="pre">channels,</span> <span class="pre">Name</span> <span class="pre">=</span> <span class="pre">Value)</span></code>
+does the same for output channels. <code class="docutils literal notranslate"><span class="pre">channels</span></code> is a string array, a cell array
+of character vectors, a character vector, or an <code class="docutils literal notranslate"><span class="pre">iio.Channel</span></code> array. Its
+order is the column order of the data, whatever the order in the device.</p>
+<div class="highlight-matlab notranslate"><div class="highlight"><pre><span></span><span class="p">[</span><span class="n">data</span><span class="p">,</span><span class="w"> </span><span class="n">valid</span><span class="p">]</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="n">rx</span><span class="p">.</span><span class="n">read</span><span class="p">();</span><span class="w">   </span><span class="c">% SamplesPerFrame-by-C, class OutputDataType</span>
+<span class="n">valid</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="n">tx</span><span class="p">.</span><span class="n">write</span><span class="p">(</span><span class="n">data</span><span class="p">);</span><span class="w">      </span><span class="c">% 1 to SamplesPerFrame rows, C columns</span>
+</pre></div>
+</div>
+<div class="table-wrapper colwidths-auto docutils container">
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Option</p></th>
+<th class="head"><p>Default</p></th>
+<th class="head"><p>Meaning</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">SamplesPerFrame</span></code></p></td>
+<td><p>32768</p></td>
+<td><p>rows of a receive frame; the largest number of rows of a transmit frame</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">OutputDataType</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">&quot;double&quot;</span></code></p></td>
+<td><p>receive only: <code class="docutils literal notranslate"><span class="pre">&quot;double&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">&quot;single&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">&quot;int8&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">&quot;uint8&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">&quot;int16&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">&quot;uint16&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">&quot;int32&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">&quot;uint32&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">&quot;int64&quot;</span></code> or <code class="docutils literal notranslate"><span class="pre">&quot;uint64&quot;</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">Complex</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">false</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">channels</span></code> lists I then Q of each column, and the data is complex. An odd number of channels is <code class="docutils literal notranslate"><span class="pre">iio:EINVAL</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">Scale</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">&quot;none&quot;</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">&quot;none&quot;</span></code>: the sample values. <code class="docutils literal notranslate"><span class="pre">&quot;iio&quot;</span></code>: in the unit of the channel (its IIO scale and offset applied). <code class="docutils literal notranslate"><span class="pre">&quot;fullscale&quot;</span></code>: -1 to 1. <code class="docutils literal notranslate"><span class="pre">&quot;iio&quot;</span></code> and <code class="docutils literal notranslate"><span class="pre">&quot;fullscale&quot;</span></code> need <code class="docutils literal notranslate"><span class="pre">double</span></code> or <code class="docutils literal notranslate"><span class="pre">single</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">Gain</span></code>, <code class="docutils literal notranslate"><span class="pre">Offset</span></code></p></td>
+<td><p>none</p></td>
+<td><p>a scalar, or one value per column, for <code class="docutils literal notranslate"><span class="pre">double</span></code> and <code class="docutils literal notranslate"><span class="pre">single</span></code> only</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">Raw</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">false</span></code></p></td>
+<td><p>the storage words as they are, without shift, mask and sign extension. Not with <code class="docutils literal notranslate"><span class="pre">Scale</span> <span class="pre">=</span> <span class="pre">&quot;iio&quot;</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">NumBlocks</span></code></p></td>
+<td><p>2</p></td>
+<td><p>receive: blocks that capture in turn; transmit: frames that can be in flight. At most 4096</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">Timeout</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">iio.StreamTimeout.FromContext</span></code> (-1)</p></td>
+<td><p>how long <code class="docutils literal notranslate"><span class="pre">read</span></code>, <code class="docutils literal notranslate"><span class="pre">write</span></code> and <code class="docutils literal notranslate"><span class="pre">flush</span></code> wait, in ms. <code class="docutils literal notranslate"><span class="pre">iio.StreamTimeout.FromContext</span></code> (-1): as long as the timeout of the context allows. <code class="docutils literal notranslate"><span class="pre">iio.StreamTimeout.NonBlocking</span></code> (0): not at all. A positive value: that long</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">Buffer</span></code></p></td>
+<td><p>-1</p></td>
+<td><p>position of the buffer of the device, counted from 0. -1: the first buffer that has every channel</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">Cyclic</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">false</span></code></p></td>
+<td><p>transmit only: the first frame written repeats until the stream is closed; a second <code class="docutils literal notranslate"><span class="pre">write</span></code> is <code class="docutils literal notranslate"><span class="pre">iio:EBUSY</span></code></p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>The options except <code class="docutils literal notranslate"><span class="pre">Buffer</span></code> are readable as properties of the stream
+afterwards (<code class="docutils literal notranslate"><span class="pre">OutputDataType</span></code> and <code class="docutils literal notranslate"><span class="pre">Scale</span></code> as <code class="docutils literal notranslate"><span class="pre">char</span></code>), together with <code class="docutils literal notranslate"><span class="pre">device</span></code>
+and <code class="docutils literal notranslate"><span class="pre">channels</span></code>.</p>
+<ul>
+<li><p><strong><code class="docutils literal notranslate"><span class="pre">valid</span></code>.</strong> “No data in time” is not an error. <code class="docutils literal notranslate"><span class="pre">read</span></code> then returns
+<code class="docutils literal notranslate"><span class="pre">valid</span> <span class="pre">=</span> <span class="pre">false</span></code> and <code class="docutils literal notranslate"><span class="pre">data</span></code> all zero, and can be called again. <code class="docutils literal notranslate"><span class="pre">write</span></code>
+returns <code class="docutils literal notranslate"><span class="pre">false</span></code> when every block was still in flight after the timeout:
+nothing was queued, write again.</p></li>
+<li><p><strong>Receive.</strong> Capture starts when the stream is created; frames captured
+before the first <code class="docutils literal notranslate"><span class="pre">read</span></code> are returned first. <code class="docutils literal notranslate"><span class="pre">rx.flush()</span></code> drops them, so
+that the next <code class="docutils literal notranslate"><span class="pre">read</span></code> waits for new data.</p></li>
+<li><p><strong>Transmit.</strong> The first <code class="docutils literal notranslate"><span class="pre">write</span></code> starts the buffer. A frame may have fewer
+rows than <code class="docutils literal notranslate"><span class="pre">SamplesPerFrame</span></code>. <code class="docutils literal notranslate"><span class="pre">data</span></code> may be of any of the ten numeric
+classes, real or complex; real data on a <code class="docutils literal notranslate"><span class="pre">Complex</span></code> stream sends Q = 0.
+Floating-point values are rounded to the nearest integer (halves to the
+even one), NaN is sent as 0, and every value saturates at the limits of
+the channel. <code class="docutils literal notranslate"><span class="pre">tx.flush()</span></code> waits until the queued frames are sent and
+returns <code class="docutils literal notranslate"><span class="pre">false</span></code> when the timeout ended the wait.</p></li>
+<li><p><strong>Gain and Offset.</strong> On receive the result is sample × Gain + Offset. On
+transmit the device gets (DATA − Offset) / Gain, the exact inverse: with
+<code class="docutils literal notranslate"><span class="pre">Gain</span> <span class="pre">=</span> <span class="pre">2</span></code> and <code class="docutils literal notranslate"><span class="pre">Offset</span> <span class="pre">=</span> <span class="pre">10</span></code> the value 100 is sent as 45, and 45 is
+received as 100. With <code class="docutils literal notranslate"><span class="pre">Complex</span></code> the Offset applies to the real and to the
+imaginary part alike. <code class="docutils literal notranslate"><span class="pre">Gain</span> <span class="pre">=</span> <span class="pre">0</span></code> is <code class="docutils literal notranslate"><span class="pre">iio:EINVAL</span></code>.</p></li>
+<li><p><strong>Timeouts.</strong> In libiio v1 the timeout belongs to the whole context:
+<code class="docutils literal notranslate"><span class="pre">ctx.set_timeout(ms)</span></code> (or <code class="docutils literal notranslate"><span class="pre">Timeout</span> <span class="pre">=</span></code> of <code class="docutils literal notranslate"><span class="pre">iio.Context</span></code>) changes attribute
+I/O and every stream of that context, and <code class="docutils literal notranslate"><span class="pre">Inf</span></code> means no timeout. The
+<code class="docutils literal notranslate"><span class="pre">Timeout</span></code> option of a stream is a limit of its own, kept by polling, and
+never changes the context. Its two special values are not those of the
+context (there 0 is the default of the backend and -1 or <code class="docutils literal notranslate"><span class="pre">Inf</span></code> is no
+timeout), so they have names, the constants of <code class="docutils literal notranslate"><span class="pre">iio.StreamTimeout</span></code>:</p>
+<div class="highlight-matlab notranslate"><div class="highlight"><pre><span></span><span class="n">rx</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="n">iio</span><span class="p">.</span><span class="n">RxStream</span><span class="p">(</span><span class="n">dev</span><span class="p">,</span><span class="w"> </span><span class="n">channels</span><span class="p">,</span><span class="w"> </span><span class="n">Timeout</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="n">iio</span><span class="p">.</span><span class="n">StreamTimeout</span><span class="p">.</span><span class="n">NonBlocking</span><span class="p">);</span><span class="w">   </span><span class="c">% 0: read never waits</span>
+<span class="n">tx</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="n">iio</span><span class="p">.</span><span class="n">TxStream</span><span class="p">(</span><span class="n">dev</span><span class="p">,</span><span class="w"> </span><span class="n">channels</span><span class="p">,</span><span class="w"> </span><span class="n">Timeout</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="n">iio</span><span class="p">.</span><span class="n">StreamTimeout</span><span class="p">.</span><span class="n">FromContext</span><span class="p">);</span><span class="w">   </span><span class="c">% -1, the default</span>
+</pre></div>
+</div>
+</li>
+<li><p><strong>Closing.</strong> <code class="docutils literal notranslate"><span class="pre">close</span></code>, <code class="docutils literal notranslate"><span class="pre">delete</span></code> and leaving scope release the buffer.
+Closing a transmit stream first waits for the frames in flight, as <code class="docutils literal notranslate"><span class="pre">write</span></code>
+does: up to <code class="docutils literal notranslate"><span class="pre">Timeout</span></code> ms; with <code class="docutils literal notranslate"><span class="pre">iio.StreamTimeout.FromContext</span></code> as long as the timeout of the
+context allows for each frame, and at most 1 s when the context timeout is
+<code class="docutils literal notranslate"><span class="pre">Inf</span></code>. That wait cannot be interrupted, and it also runs at <code class="docutils literal notranslate"><span class="pre">clear</span> <span class="pre">all</span></code>
+and when MATLAB exits: choose no <code class="docutils literal notranslate"><span class="pre">Timeout</span></code> longer than you are ready to
+wait there.</p></li>
+<li><p><strong>Hardware that enables more channels than asked for</strong> is handled: sizes
+and positions follow the mask the buffer really has.</p></li>
+<li><p><strong>Error messages</strong> of the MEX file name its own fields: <code class="docutils literal notranslate"><span class="pre">samples</span></code> is
+<code class="docutils literal notranslate"><span class="pre">SamplesPerFrame</span></code>, <code class="docutils literal notranslate"><span class="pre">nb_blocks</span></code> is <code class="docutils literal notranslate"><span class="pre">NumBlocks</span></code>, <code class="docutils literal notranslate"><span class="pre">timeout_ms</span></code> is <code class="docutils literal notranslate"><span class="pre">Timeout</span></code>,
+<code class="docutils literal notranslate"><span class="pre">class</span></code> is <code class="docutils literal notranslate"><span class="pre">OutputDataType</span></code>.</p></li>
+<li><p><strong>On the <code class="docutils literal notranslate"><span class="pre">emu:</span></code> backend</strong> a frame must not be longer than the data file
+beside the XML file. A longer frame is only partly data although <code class="docutils literal notranslate"><span class="pre">valid</span></code>
+is true. Name <code class="docutils literal notranslate"><span class="pre">SamplesPerFrame</span></code> there (the default is meant for hardware):
+the fixture calls in the help of <code class="docutils literal notranslate"><span class="pre">rx_capture</span></code> and <code class="docutils literal notranslate"><span class="pre">low_level_blocks</span></code> in
+<code class="docutils literal notranslate"><span class="pre">matlab/examples</span></code> ask for 1000 samples, and the fixture file holds 4096.</p></li>
+</ul>
+</section>
+<section id="low-level-data-path">
+<h2>Low-level data path<a class="headerlink" href="#low-level-data-path" title="Link to this heading"></a></h2>
+<p>The classes below follow libiio one to one, for what the fast path does not
+cover.</p>
+<div class="highlight-matlab notranslate"><div class="highlight"><pre><span></span><span class="n">mask</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="n">iio</span><span class="p">.</span><span class="n">ChannelsMask</span><span class="p">(</span><span class="n">dev</span><span class="p">);</span>
+<span class="n">mask</span><span class="p">.</span><span class="n">channels</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="p">[</span><span class="n">dev</span><span class="p">.</span><span class="n">find_channel</span><span class="p">(</span><span class="s">"voltage0"</span><span class="p">)</span><span class="w"> </span><span class="n">dev</span><span class="p">.</span><span class="n">find_channel</span><span class="p">(</span><span class="s">"voltage1"</span><span class="p">)];</span>
+<span class="n">bufs</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="n">dev</span><span class="p">.</span><span class="n">buffers</span><span class="p">;</span>
+<span class="n">bs</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="n">bufs</span><span class="p">(</span><span class="mi">1</span><span class="p">).</span><span class="n">open</span><span class="p">(</span><span class="n">mask</span><span class="p">);</span>
+<span class="n">blk</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="n">bs</span><span class="p">.</span><span class="n">create_block</span><span class="p">(</span><span class="mi">4096</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">bs</span><span class="p">.</span><span class="n">sample_size</span><span class="p">);</span>
+<span class="n">blk</span><span class="p">.</span><span class="n">enqueue</span><span class="p">();</span><span class="w"> </span><span class="n">bs</span><span class="p">.</span><span class="n">start</span><span class="p">();</span><span class="w"> </span><span class="n">blk</span><span class="p">.</span><span class="n">dequeue</span><span class="p">();</span>
+<span class="n">data</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="n">blk</span><span class="p">.</span><span class="n">read</span><span class="p">(</span><span class="n">OutputDataType</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s">"int16"</span><span class="p">,</span><span class="w"> </span><span class="n">Complex</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="nb">true</span><span class="p">);</span>
+</pre></div>
+</div>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">Block.read</span></code> and <code class="docutils literal notranslate"><span class="pre">Block.write</span></code> convert like the fast path and check
+<code class="docutils literal notranslate"><span class="pre">OutputDataType</span></code>, <code class="docutils literal notranslate"><span class="pre">Scale</span></code>, <code class="docutils literal notranslate"><span class="pre">Gain</span></code> and <code class="docutils literal notranslate"><span class="pre">Offset</span></code> as <code class="docutils literal notranslate"><span class="pre">iio.RxStream</span></code> and
+<code class="docutils literal notranslate"><span class="pre">iio.TxStream</span></code> do. <code class="docutils literal notranslate"><span class="pre">Channels</span> <span class="pre">=</span></code> selects and orders the columns; a channel
+may be listed once. <code class="docutils literal notranslate"><span class="pre">blk.bytes()</span></code> and <code class="docutils literal notranslate"><span class="pre">blk.set_bytes()</span></code> move plain bytes,
+<code class="docutils literal notranslate"><span class="pre">ch.read(blk)</span></code> and <code class="docutils literal notranslate"><span class="pre">ch.write(blk,</span> <span class="pre">data)</span></code> the samples of one channel.</p></li>
+<li><p>While a block is enqueued its memory belongs to the backend: reading or
+writing it, enqueueing it again, and a dequeue of a block that is not
+enqueued or whose buffer stream is not started, raise <code class="docutils literal notranslate"><span class="pre">iio:EPERM</span></code>.
+<code class="docutils literal notranslate"><span class="pre">dequeue(true)</span></code> returns <code class="docutils literal notranslate"><span class="pre">false</span></code> when the block is not ready.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">iio.Block(bs,</span> <span class="pre">n)</span></code> creates a block of <code class="docutils literal notranslate"><span class="pre">n</span></code> bytes for <code class="docutils literal notranslate"><span class="pre">n</span></code> of any numeric
+class except <code class="docutils literal notranslate"><span class="pre">uint64</span></code>, which is taken for an internal id. <code class="docutils literal notranslate"><span class="pre">bs.create_block(n)</span></code>
+takes any numeric class.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">bs.cancel()</span></code> leaves the stream “started” while libiio has stopped moving
+its blocks: call <code class="docutils literal notranslate"><span class="pre">stop</span></code>, then <code class="docutils literal notranslate"><span class="pre">start</span></code>, before queueing again.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">bs.mask</span></code> is the set of channels the hardware really enabled, read-only;
+the layout of a block follows it, not the mask given to <code class="docutils literal notranslate"><span class="pre">open</span></code>.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">enable</span></code> and <code class="docutils literal notranslate"><span class="pre">disable</span></code> of an empty row of channels (what <code class="docutils literal notranslate"><span class="pre">find_channel</span></code>
+returns for an unknown id) is <code class="docutils literal notranslate"><span class="pre">iio:EINVAL</span></code>.</p></li>
+<li><p>With <code class="docutils literal notranslate"><span class="pre">iio.Stream</span></code> on an output buffer, the block that <code class="docutils literal notranslate"><span class="pre">next()</span></code> returned is
+submitted by the following <code class="docutils literal notranslate"><span class="pre">next()</span></code>, so the block filled last is never
+sent: use <code class="docutils literal notranslate"><span class="pre">iio.TxStream</span></code> to transmit. After a failed <code class="docutils literal notranslate"><span class="pre">next()</span></code> no block of
+the stream can be read or written until a <code class="docutils literal notranslate"><span class="pre">next()</span></code> succeeds.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">es.read()</span></code> of an <code class="docutils literal notranslate"><span class="pre">iio.EventStream</span></code> returns a struct, or <code class="docutils literal notranslate"><span class="pre">[]</span></code> when there is
+no event. It does not wait unless asked to (<code class="docutils literal notranslate"><span class="pre">es.read(false)</span></code>): on a real
+backend that wait has no time limit.</p></li>
+</ul>
+</section>
+<section id="errors">
+<h2>Errors<a class="headerlink" href="#errors" title="Link to this heading"></a></h2>
+<p>Every error of libiio, of libiio-conv and of the MEX file is an <code class="docutils literal notranslate"><span class="pre">MException</span></code>
+whose identifier is <code class="docutils literal notranslate"><span class="pre">iio:</span></code> followed by the errno name: <code class="docutils literal notranslate"><span class="pre">iio:EINVAL</span></code>,
+<code class="docutils literal notranslate"><span class="pre">iio:ETIMEDOUT</span></code>, <code class="docutils literal notranslate"><span class="pre">iio:EBADF</span></code>, <code class="docutils literal notranslate"><span class="pre">iio:EPERM</span></code>, <code class="docutils literal notranslate"><span class="pre">iio:EBUSY</span></code>, <code class="docutils literal notranslate"><span class="pre">iio:ENOENT</span></code>,
+<code class="docutils literal notranslate"><span class="pre">iio:ENOSYS</span></code>, <code class="docutils literal notranslate"><span class="pre">iio:ENOTSUP</span></code> (errno 95), <code class="docutils literal notranslate"><span class="pre">iio:EAGAIN</span></code> (errno 11); an errno
+without a name is <code class="docutils literal notranslate"><span class="pre">iio:E&lt;number&gt;</span></code>. The message is <code class="docutils literal notranslate"><span class="pre">&lt;command&gt;:</span> <span class="pre">&lt;text&gt;</span></code>. Test
+the identifier, not the message:</p>
+<div class="highlight-matlab notranslate"><div class="highlight"><pre><span></span><span class="k">try</span>
+<span class="w">    </span><span class="n">a</span><span class="p">.</span><span class="n">write</span><span class="p">(</span><span class="n">v</span><span class="p">);</span>
+<span class="k">catch</span><span class="w"> </span><span class="n">err</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="n">err</span><span class="p">.</span><span class="n">identifier</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="s">"iio:EINVAL"</span>
+<span class="w">        </span><span class="c">% the device refused the value</span>
+<span class="w">    </span><span class="k">else</span>
+<span class="w">        </span><span class="nb">rethrow</span><span class="p">(</span><span class="n">err</span><span class="p">)</span>
+<span class="w">    </span><span class="k">end</span>
+<span class="k">end</span>
+</pre></div>
+</div>
+<div class="table-wrapper colwidths-auto docutils container">
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Identifier</p></th>
+<th class="head"><p>Typical cause in the bindings</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">iio:EBADF</span></code></p></td>
+<td><p>the object was destroyed (its context is gone, or it was closed)</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">iio:EINVAL</span></code></p></td>
+<td><p>an argument of the wrong class, shape or range; objects of two devices used together; an option combination that is not defined</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">iio:EPERM</span></code></p></td>
+<td><p>a block or stream used in the wrong state; a change to a read-only mask or to an object that belongs to an <code class="docutils literal notranslate"><span class="pre">iio.Stream</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">iio:ENOENT</span></code></p></td>
+<td><p>a channel id in the list of <code class="docutils literal notranslate"><span class="pre">iio.RxStream</span></code> / <code class="docutils literal notranslate"><span class="pre">iio.TxStream</span></code> does not exist</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>A wrong option name or option value of a MATLAB method is an error of its
+<code class="docutils literal notranslate"><span class="pre">arguments</span></code> block, with an identifier that starts with <code class="docutils literal notranslate"><span class="pre">MATLAB:</span></code>.
+<code class="docutils literal notranslate"><span class="pre">iio.strerror(err)</span></code> gives libiio’s text for an error number.</p>
+</section>
+<section id="class-reference">
+<h2>Class reference<a class="headerlink" href="#class-reference" title="Link to this heading"></a></h2>
+<p>One row per public function of the pinned <code class="docutils literal notranslate"><span class="pre">iio.h</span></code> (141), in the order of
+<code class="docutils literal notranslate"><span class="pre">matlab/api-map.tsv</span></code>, which is checked against the header and the code by
+<code class="docutils literal notranslate"><span class="pre">matlab/tools/check_api.py</span></code>. 124 functions are exposed; 12 are not (user
+pointers, raw block pointers, a callback, a caller-buffer variant) and 5 are
+used inside the MEX file only. The notes are those of the map; “gateway”
+there means the MEX file.</p>
+<div class="table-wrapper colwidths-auto docutils container">
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>C function</p></th>
+<th class="head"><p>MATLAB</p></th>
+<th class="head"><p>Note</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">iio_attr_read_raw</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">iio.Attr.read</span></code>, <code class="docutils literal notranslate"><span class="pre">iio.Attr.read_raw</span></code>, <code class="docutils literal notranslate"><span class="pre">iio.Attr.value</span></code></p></td>
+<td><p>text, or the bytes exactly as libiio counted them (as_bytes)</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">iio_attr_write_raw</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">iio.Attr.write_raw</span></code></p></td>
+<td><p>byte count = numel of the uint8 input; no strlen</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">iio_attr_get_name</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">iio.Attr.name</span></code></p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">iio_attr_get_filename</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">iio.Attr.filename</span></code></p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">iio_attr_get_static_value</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">iio.Attr.static_value</span></code></p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">iio_attr_get_range</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">iio.Attr.get_range</span></code></p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">iio_attr_get_available</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">iio.Attr.get_available</span></code></p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">iio_attr_get_available_buf</span></code></p></td>
+<td><p>not exposed</p></td>
+<td><p>caller-buffer variant of iio_attr_get_available (and it reads past the terminator of its buffer at the pinned commit); use iio.Attr.get_available</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">iio_available_list_free</span></code></p></td>
+<td><p>internal</p></td>
+<td><p>called by attr_get_available after the list is copied</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">iio_scan</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">iio.scan_contexts</span></code></p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">iio_scan_destroy</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">iio.scan_contexts</span></code></p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">iio_scan_get_results_count</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">iio.scan_contexts</span></code></p></td>
+<td><p>list form: one command returns every element</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">iio_scan_get_description</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">iio.scan_contexts</span></code></p></td>
+<td><p>list form: one command returns every element</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">iio_scan_get_uri</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">iio.scan_contexts</span></code></p></td>
+<td><p>list form: one command returns every element</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">iio_strerror</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">iio.strerror</span></code></p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">iio_has_backend</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">iio.has_backend</span></code></p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">iio_get_builtin_backends_count</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">iio.backends</span></code></p></td>
+<td><p>list form: one command returns every element</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">iio_get_builtin_backend</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">iio.backends</span></code></p></td>
+<td><p>list form: one command returns every element</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">iio_create_context</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">iio.Context</span></code></p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">iio_context_destroy</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">iio.Context.delete</span></code></p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">iio_context_get_version_major</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">iio.Context.version</span></code>, <code class="docutils literal notranslate"><span class="pre">iio.version</span></code></p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">iio_context_get_version_minor</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">iio.Context.version</span></code>, <code class="docutils literal notranslate"><span class="pre">iio.version</span></code></p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">iio_context_get_version_patch</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">iio.Context.version</span></code>, <code class="docutils literal notranslate"><span class="pre">iio.version</span></code></p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">iio_context_get_version_tag</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">iio.Context.version</span></code>, <code class="docutils literal notranslate"><span class="pre">iio.version</span></code></p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">iio_context_get_xml</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">iio.Context.xml</span></code></p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">iio_free</span></code></p></td>
+<td><p>internal</p></td>
+<td><p>called by context_get_xml after the text is copied</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">iio_context_get_name</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">iio.Context.name</span></code></p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">iio_context_get_description</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">iio.Context.description</span></code></p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">iio_context_get_attrs_count</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">iio.Context.attrs</span></code></p></td>
+<td><p>list form: one command returns every element</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">iio_context_get_attr</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">iio.Context.attrs</span></code></p></td>
+<td><p>list form: one command returns every element</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">iio_context_find_attr</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">iio.Context.find_attr</span></code></p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">iio_context_get_devices_count</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">iio.Context.devices</span></code></p></td>
+<td><p>list form: one command returns every element</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">iio_context_get_device</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">iio.Context.devices</span></code></p></td>
+<td><p>list form: one command returns every element</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">iio_context_find_device</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">iio.Context.find_device</span></code></p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">iio_context_set_timeout</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">iio.Context.set_timeout</span></code></p></td>
+<td><p>the timeout belongs to the whole context</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">iio_context_get_params</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">iio.Context.params</span></code></p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">iio_context_set_data</span></code></p></td>
+<td><p>not exposed</p></td>
+<td><p>C user pointer, which a MATLAB value cannot be; keep the data in your own variable, for example a dictionary keyed by ctx.uri</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">iio_context_get_data</span></code></p></td>
+<td><p>not exposed</p></td>
+<td><p>see iio_context_set_data</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">iio_context_ping</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">iio.Context.ping</span></code></p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">iio_device_get_context</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">iio.Device.context</span></code></p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">iio_device_get_id</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">iio.Device.id</span></code></p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">iio_device_get_name</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">iio.Device.name</span></code></p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">iio_device_get_label</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">iio.Device.label</span></code></p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">iio_device_get_channels_count</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">iio.Device.channels</span></code></p></td>
+<td><p>list form: one command returns every element</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">iio_device_get_attrs_count</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">iio.Device.attrs</span></code></p></td>
+<td><p>list form: one command returns every element</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">iio_device_get_buffers_count</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">iio.Device.buffers</span></code></p></td>
+<td><p>list form: one command returns every element</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">iio_device_get_channel</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">iio.Device.channels</span></code></p></td>
+<td><p>list form: one command returns every element</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">iio_device_get_attr</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">iio.Device.attrs</span></code></p></td>
+<td><p>list form: one command returns every element</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">iio_device_get_buffer</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">iio.Device.buffers</span></code></p></td>
+<td><p>list form: one command returns every element</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">iio_device_find_channel</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">iio.Device.find_channel</span></code></p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">iio_device_find_attr</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">iio.Device.find_attr</span></code></p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">iio_device_set_data</span></code></p></td>
+<td><p>not exposed</p></td>
+<td><p>C user pointer; keep the data in your own variable, for example a dictionary keyed by dev.id</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">iio_device_get_data</span></code></p></td>
+<td><p>not exposed</p></td>
+<td><p>see iio_device_set_data</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">iio_device_get_trigger</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">iio.Device.get_trigger</span></code></p></td>
+<td><p>no trigger assigned (-ENODEV) gives an empty result, not an error</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">iio_device_set_trigger</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">iio.Device.set_trigger</span></code></p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">iio_device_is_trigger</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">iio.Device.is_trigger</span></code></p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">iio_channel_get_device</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">iio.Channel.device</span></code></p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">iio_channel_get_id</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">iio.Channel.id</span></code></p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">iio_channel_get_name</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">iio.Channel.name</span></code></p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">iio_channel_get_label</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">iio.Channel.label</span></code></p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">iio_channel_is_output</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">iio.Channel.output</span></code></p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">iio_channel_is_scan_element</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">iio.Channel.scan_element</span></code></p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">iio_channel_get_attrs_count</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">iio.Channel.attrs</span></code></p></td>
+<td><p>list form: one command returns every element</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">iio_channel_get_attr</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">iio.Channel.attrs</span></code></p></td>
+<td><p>list form: one command returns every element</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">iio_channel_find_attr</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">iio.Channel.find_attr</span></code></p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">iio_channel_get_event_attrs_count</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">iio.Channel.event_attrs</span></code></p></td>
+<td><p>list form: one command returns every element</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">iio_channel_get_event_attr</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">iio.Channel.event_attrs</span></code></p></td>
+<td><p>list form: one command returns every element</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">iio_channel_find_event_attr</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">iio.Channel.find_event_attr</span></code></p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">iio_channel_enable</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">iio.Channel.enable</span></code>, <code class="docutils literal notranslate"><span class="pre">iio.ChannelsMask.channels</span></code></p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">iio_channel_disable</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">iio.Channel.disable</span></code>, <code class="docutils literal notranslate"><span class="pre">iio.ChannelsMask.channels</span></code></p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">iio_channel_is_enabled</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">iio.Channel.is_enabled</span></code></p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">iio_channel_read</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">iio.Channel.read</span></code></p></td>
+<td><p>1-by-0 for a channel that is not enabled in the stream mask (checked by the gateway, not by libiio)</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">iio_channel_write</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">iio.Channel.write</span></code></p></td>
+<td><p>0 for a channel that is not enabled in the stream mask (checked by the gateway)</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">iio_channel_set_data</span></code></p></td>
+<td><p>not exposed</p></td>
+<td><p>C user pointer; keep per-channel data in MATLAB, for example a dictionary keyed by ch.id</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">iio_channel_get_data</span></code></p></td>
+<td><p>not exposed</p></td>
+<td><p>see iio_channel_set_data</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">iio_channel_get_type</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">iio.Channel.type</span></code>, <code class="docutils literal notranslate"><span class="pre">iio.Channel.type_id</span></code></p></td>
+<td><p>name from a table generated from iio.h, and the value</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">iio_channel_get_modifier</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">iio.Channel.modifier</span></code>, <code class="docutils literal notranslate"><span class="pre">iio.Channel.modifier_id</span></code></p></td>
+<td><p>name from a table generated from iio.h, and the value</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">iio_buffer_get_device</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">iio.Buffer.device</span></code></p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">iio_buffer_get_attrs_count</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">iio.Buffer.attrs</span></code></p></td>
+<td><p>list form: one command returns every element</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">iio_buffer_get_attr</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">iio.Buffer.attrs</span></code></p></td>
+<td><p>list form: one command returns every element</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">iio_buffer_get_scan_elements_count</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">iio.Buffer.scan_elements</span></code></p></td>
+<td><p>list form: one command returns every element</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">iio_buffer_get_scan_element</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">iio.Buffer.scan_elements</span></code></p></td>
+<td><p>list form: one command returns every element</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">iio_buffer_find_attr</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">iio.Buffer.find_attr</span></code></p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">iio_buffer_is_output</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">iio.Buffer.output</span></code></p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">iio_buffer_set_data</span></code></p></td>
+<td><p>not exposed</p></td>
+<td><p>C user pointer; keep per-buffer data in MATLAB, for example in a property of your own class</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">iio_buffer_get_data</span></code></p></td>
+<td><p>not exposed</p></td>
+<td><p>see iio_buffer_set_data</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">iio_buffer_open</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">iio.BufferStream</span></code>, <code class="docutils literal notranslate"><span class="pre">iio.Buffer.open</span></code></p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">iio_buffer_close</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">iio.BufferStream.close</span></code>, <code class="docutils literal notranslate"><span class="pre">iio.BufferStream.delete</span></code></p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">iio_buffer_stream_cancel</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">iio.BufferStream.cancel</span></code></p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">iio_buffer_stream_start</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">iio.BufferStream.start</span></code></p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">iio_buffer_stream_stop</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">iio.BufferStream.stop</span></code></p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">iio_buffer_stream_get_channels_mask</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">iio.BufferStream.mask</span></code>, <code class="docutils literal notranslate"><span class="pre">iio.BufferStream.sample_size</span></code></p></td>
+<td><p>the mask actually in use, read-only</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">iio_buffer_stream_create_block</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">iio.Block</span></code>, <code class="docutils literal notranslate"><span class="pre">iio.BufferStream.create_block</span></code></p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">iio_block_destroy</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">iio.Block.destroy</span></code>, <code class="docutils literal notranslate"><span class="pre">iio.Block.delete</span></code></p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">iio_block_get_dmabuf_fd</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">iio.Block.dmabuf_fd</span></code></p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">iio_block_disable_cpu_access</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">iio.Block.disable_cpu_access</span></code></p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">iio_block_start</span></code></p></td>
+<td><p>not exposed</p></td>
+<td><p>raw pointer; use iio.Block.nbytes, iio.Block.bytes, iio.Block.set_bytes, iio.Block.read, iio.Block.write</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">iio_block_first</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">iio.Block.first</span></code></p></td>
+<td><p>returned as a byte offset from the start of the block, not a pointer</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">iio_block_end</span></code></p></td>
+<td><p>not exposed</p></td>
+<td><p>raw pointer; use iio.Block.nbytes, iio.Block.bytes, iio.Block.set_bytes, iio.Block.read, iio.Block.write</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">iio_block_foreach_sample</span></code></p></td>
+<td><p>not exposed</p></td>
+<td><p>C callback (and it miscounts samples when a sample has tail padding at the pinned commit); use iio.Block.read(Channels=…) or iio.Channel.read(block)</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">iio_block_enqueue</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">iio.Block.enqueue</span></code></p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">iio_block_dequeue</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">iio.Block.dequeue</span></code></p></td>
+<td><p>not ready with nonblock gives false, not an error; iio:EPERM from libiio clears the gateway flag “enqueued”</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">iio_block_get_buffer_stream</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">iio.Block.buffer_stream</span></code></p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">iio_buffer_create_stream</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">iio.Stream</span></code>, <code class="docutils literal notranslate"><span class="pre">iio.Buffer.create_stream</span></code></p></td>
+<td><p>at most 4096 blocks (checked by the gateway: libiio creates every block inside the one call)</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">iio_stream_cancel</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">iio.Stream.cancel</span></code></p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">iio_stream_destroy</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">iio.Stream.destroy</span></code>, <code class="docutils literal notranslate"><span class="pre">iio.Stream.delete</span></code></p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">iio_stream_get_next_block</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">iio.Stream.next</span></code></p></td>
+<td><p>the error-encoded result is checked: a failed next raises (iio:ETIMEDOUT …) and registers nothing</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">iio_event_get_channel</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">iio.EventStream.decode</span></code>, <code class="docutils literal notranslate"><span class="pre">iio.EventStream.read</span></code></p></td>
+<td><p>takes the event id; the result is re-checked because libiio returns the last channel when nothing matches</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">iio_device_create_event_stream</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">iio.EventStream</span></code>, <code class="docutils literal notranslate"><span class="pre">iio.Device.create_event_stream</span></code></p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">iio_event_stream_destroy</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">iio.EventStream.destroy</span></code>, <code class="docutils literal notranslate"><span class="pre">iio.EventStream.delete</span></code></p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">iio_event_stream_read</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">iio.EventStream.read</span></code></p></td>
+<td><p>no event (-EBUSY, -EAGAIN, -ETIMEDOUT) gives an empty result, not an error</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">iio_create_channels_mask</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">iio.ChannelsMask</span></code></p></td>
+<td><p>takes the device instead of its channel count</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">iio_channels_mask_destroy</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">iio.ChannelsMask.destroy</span></code>, <code class="docutils literal notranslate"><span class="pre">iio.ChannelsMask.delete</span></code></p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">iio_device_get_sample_size</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">iio.Device.sample_size</span></code>, <code class="docutils literal notranslate"><span class="pre">iio.ChannelsMask.sample_size</span></code>, <code class="docutils literal notranslate"><span class="pre">iio.BufferStream.sample_size</span></code></p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">iio_channel_get_index</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">iio.Channel.index</span></code></p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">iio_channel_get_data_format</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">iio.Channel.data_format</span></code></p></td>
+<td><p>returned as a struct copy</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">iio_channel_convert</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">iio.Channel.convert</span></code></p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">iio_channel_convert_inverse</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">iio.Channel.convert_inverse</span></code></p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">iio_channel_refresh_format</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">iio.Channel.refresh_format</span></code></p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">iio_device_get_event_attrs_count</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">iio.Device.event_attrs</span></code></p></td>
+<td><p>list form: one command returns every element</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">iio_device_get_event_attr</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">iio.Device.event_attrs</span></code></p></td>
+<td><p>list form: one command returns every element</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">iio_device_find_event_attr</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">iio.Device.find_event_attr</span></code></p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">iio_device_get_debug_attrs_count</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">iio.Device.debug_attrs</span></code></p></td>
+<td><p>list form: one command returns every element</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">iio_device_get_debug_attr</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">iio.Device.debug_attrs</span></code></p></td>
+<td><p>list form: one command returns every element</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">iio_device_find_debug_attr</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">iio.Device.find_debug_attr</span></code></p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">iio_device_reg_write</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">iio.Device.reg_write</span></code></p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">iio_device_reg_read</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">iio.Device.reg_read</span></code></p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">iio_attr_read_bool</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">iio.Attr.read_bool</span></code></p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">iio_attr_read_longlong</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">iio.Attr.read_longlong</span></code></p></td>
+<td><p>int64 result, never through double; also reached from C by the macro iio_attr_read</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">iio_attr_read_double</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">iio.Attr.read_double</span></code></p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">iio_attr_write_string</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">iio.Attr.write_string</span></code>, <code class="docutils literal notranslate"><span class="pre">iio.Attr.write</span></code>, <code class="docutils literal notranslate"><span class="pre">iio.Attr.value</span></code></p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">iio_attr_write_bool</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">iio.Attr.write_bool</span></code>, <code class="docutils literal notranslate"><span class="pre">iio.Attr.write</span></code></p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">iio_attr_write_longlong</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">iio.Attr.write_longlong</span></code>, <code class="docutils literal notranslate"><span class="pre">iio.Attr.write</span></code></p></td>
+<td><p>integer input read exactly; also reached from C by the macro iio_attr_write</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">iio_attr_write_double</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">iio.Attr.write_double</span></code>, <code class="docutils literal notranslate"><span class="pre">iio.Attr.write</span></code></p></td>
+<td><p>Exact=true (default) sends shortest exact fixed notation through iio_attr_write_string instead</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">iio_ptr</span></code></p></td>
+<td><p>internal</p></td>
+<td><p>header inline; errors reach MATLAB as <code class="docutils literal notranslate"><span class="pre">iio:&lt;ERRNONAME&gt;</span></code> exceptions</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">iio_err</span></code></p></td>
+<td><p>internal</p></td>
+<td><p>header inline; applied by the gateway to every pointer result</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">iio_err_cast</span></code></p></td>
+<td><p>internal</p></td>
+<td><p>header inline; nothing to cast in MATLAB</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">hwmon_channel_get_type</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">iio.Channel.type</span></code>, <code class="docutils literal notranslate"><span class="pre">iio.Channel.type_id</span></code></p></td>
+<td><p>used when the device is a hwmon device</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">iio_device_is_hwmon</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">iio.Device.is_hwmon</span></code></p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">iio_event_get_type</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">iio.EventStream.decode</span></code>, <code class="docutils literal notranslate"><span class="pre">iio.EventStream.read</span></code></p></td>
+<td><p>takes the event id; name from a table generated from iio.h, and the value</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">iio_event_get_direction</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">iio.EventStream.decode</span></code>, <code class="docutils literal notranslate"><span class="pre">iio.EventStream.read</span></code></p></td>
+<td><p>takes the event id; name from a table generated from iio.h, and the value</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+<section id="coming-from-libiio-v0">
+<h2>Coming from libiio v0<a class="headerlink" href="#coming-from-libiio-v0" title="Link to this heading"></a></h2>
+<p>What the calls of the v0 API that the ADI toolboxes use become:</p>
+<div class="table-wrapper colwidths-auto docutils container">
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>libiio v0</p></th>
+<th class="head"><p>Here</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">iio_create_context_from_uri(uri)</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">ctx</span> <span class="pre">=</span> <span class="pre">iio.Context(uri)</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">iio_context_destroy</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">delete(ctx)</span></code>, or let <code class="docutils literal notranslate"><span class="pre">ctx</span></code> go out of scope</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">iio_context_set_timeout(ctx,</span> <span class="pre">ms)</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">ctx.set_timeout(ms)</span></code> or <code class="docutils literal notranslate"><span class="pre">iio.Context(uri,</span> <span class="pre">Timeout</span> <span class="pre">=</span> <span class="pre">ms)</span></code>. In v0, 0 meant “no timeout”; here that is <code class="docutils literal notranslate"><span class="pre">Inf</span></code>, and 0 is the default of the backend</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">iio_context_find_device</span></code>, <code class="docutils literal notranslate"><span class="pre">iio_device_find_channel</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">ctx.find_device(name)</span></code>, <code class="docutils literal notranslate"><span class="pre">dev.find_channel(name,</span> <span class="pre">is_output)</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">iio_channel_attr_read</span></code>, <code class="docutils literal notranslate"><span class="pre">_read_bool</span></code>, <code class="docutils literal notranslate"><span class="pre">_read_longlong</span></code>, <code class="docutils literal notranslate"><span class="pre">_read_double</span></code>, <code class="docutils literal notranslate"><span class="pre">iio_channel_attr_write</span></code> and its typed forms</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">a</span> <span class="pre">=</span> <span class="pre">ch.find_attr(name)</span></code>, then <code class="docutils literal notranslate"><span class="pre">a.read()</span></code>, <code class="docutils literal notranslate"><span class="pre">a.read_bool()</span></code>, <code class="docutils literal notranslate"><span class="pre">a.read_longlong()</span></code>, <code class="docutils literal notranslate"><span class="pre">a.read_double()</span></code>, <code class="docutils literal notranslate"><span class="pre">a.write(v)</span></code> or a typed <code class="docutils literal notranslate"><span class="pre">write_*</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">iio_device_attr_*</span></code></p></td>
+<td><p>the same on <code class="docutils literal notranslate"><span class="pre">dev.find_attr(name)</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">iio_device_debug_attr_*</span></code></p></td>
+<td><p>the same on <code class="docutils literal notranslate"><span class="pre">dev.find_debug_attr(name)</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">iio_channel_enable</span></code></p></td>
+<td><p>the channel list of <code class="docutils literal notranslate"><span class="pre">iio.RxStream</span></code> / <code class="docutils literal notranslate"><span class="pre">iio.TxStream</span></code> (low level: <code class="docutils literal notranslate"><span class="pre">ch.enable(mask)</span></code>)</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">iio_device_set_kernel_buffers_count</span></code></p></td>
+<td><p>the option <code class="docutils literal notranslate"><span class="pre">NumBlocks</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">iio_device_create_buffer(dev,</span> <span class="pre">samples,</span> <span class="pre">cyclic)</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">iio.RxStream(dev,</span> <span class="pre">channels,</span> <span class="pre">SamplesPerFrame</span> <span class="pre">=</span> <span class="pre">samples)</span></code>, <code class="docutils literal notranslate"><span class="pre">iio.TxStream(dev,</span> <span class="pre">channels,</span> <span class="pre">SamplesPerFrame</span> <span class="pre">=</span> <span class="pre">samples,</span> <span class="pre">Cyclic</span> <span class="pre">=</span> <span class="pre">cyclic)</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">iio_buffer_refill</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">[data,</span> <span class="pre">valid]</span> <span class="pre">=</span> <span class="pre">rx.read()</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">iio_buffer_push</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">valid</span> <span class="pre">=</span> <span class="pre">tx.write(data)</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">iio_buffer_destroy</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">close</span></code>, or <code class="docutils literal notranslate"><span class="pre">delete</span></code> of the stream</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">iio_buffer_get_poll_fd</span></code></p></td>
+<td><p>none</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">iio_buffer_set_blocking_mode(buf,</span> <span class="pre">false)</span></code></p></td>
+<td><p>the option <code class="docutils literal notranslate"><span class="pre">Timeout</span> <span class="pre">=</span> <span class="pre">iio.StreamTimeout.NonBlocking</span></code> (0)</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">iio_channel_convert</span></code></p></td>
+<td><p>done by <code class="docutils literal notranslate"><span class="pre">read</span></code>: <code class="docutils literal notranslate"><span class="pre">Scale</span> <span class="pre">=</span> <span class="pre">&quot;none&quot;</span></code> (the default) gives the converted sample values; <code class="docutils literal notranslate"><span class="pre">Raw</span> <span class="pre">=</span> <span class="pre">true</span></code> leaves it out</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+<section id="differences-from-the-toolboxes-data-path">
+<h2>Differences from the toolboxes’ data path<a class="headerlink" href="#differences-from-the-toolboxes-data-path" title="Link to this heading"></a></h2>
+<p>The base classes of the ADI toolboxes hand out the storage words of the
+buffer and pair I and Q in M code. A port that must give the same numbers has
+to know:</p>
+<ul class="simple">
+<li><p>The storage word, upper bits included, needs <code class="docutils literal notranslate"><span class="pre">Raw</span> <span class="pre">=</span> <span class="pre">true</span></code>. Without it a
+receive stream returns the sample: shifted, masked and sign-extended as the
+channel’s data format says. What a device with 16-bit I/Q samples delivers
+unchanged is <code class="docutils literal notranslate"><span class="pre">OutputDataType</span> <span class="pre">=</span> <span class="pre">&quot;int16&quot;,</span> <span class="pre">Complex</span> <span class="pre">=</span> <span class="pre">true,</span> <span class="pre">Raw</span> <span class="pre">=</span> <span class="pre">true</span></code>.</p></li>
+<li><p>Transmit rounds a floating-point value half to even (2.5 becomes 2), where
+MATLAB’s <code class="docutils literal notranslate"><span class="pre">cast</span></code> and <code class="docutils literal notranslate"><span class="pre">int16()</span></code> round half away from zero (2.5 becomes 3).</p></li>
+<li><p>Input saturates at the limits of the channel; nothing wraps.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">Scale</span> <span class="pre">=</span> <span class="pre">&quot;iio&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">Scale</span> <span class="pre">=</span> <span class="pre">&quot;fullscale&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">Gain</span></code> and <code class="docutils literal notranslate"><span class="pre">Offset</span></code> need a
+floating-point class (<code class="docutils literal notranslate"><span class="pre">double</span></code> or <code class="docutils literal notranslate"><span class="pre">single</span></code>); with an integer class they are
+<code class="docutils literal notranslate"><span class="pre">iio:EINVAL</span></code>.</p></li>
+<li><p>A receive frame has one column per channel (per I/Q pair with <code class="docutils literal notranslate"><span class="pre">Complex</span></code>)
+and one row per sample.</p></li>
+</ul>
+</section>
+<section id="limitations">
+<h2>Limitations<a class="headerlink" href="#limitations" title="Link to this heading"></a></h2>
+<ul class="simple">
+<li><p>No code generation yet (<code class="docutils literal notranslate"><span class="pre">codegen</span></code>, Simulink): the classes call a MEX file.</p></li>
+<li><p>Linux x86-64 only.</p></li>
+<li><p>No install rule: the MEX file finds <code class="docutils literal notranslate"><span class="pre">libiio.so.1</span></code> through an absolute
+RUNPATH into <code class="docutils literal notranslate"><span class="pre">deps/install/lib</span></code> of this checkout, so it works on the machine
+and in the place it was built.</p></li>
+<li><p>An attribute value of 32767 bytes or more cannot be read from an iiod that
+speaks the legacy text protocol (<code class="docutils literal notranslate"><span class="pre">iio:EIO</span></code>), and a value that does not fit
+a buffer of 32 MiB cannot be read on any backend (<code class="docutils literal notranslate"><span class="pre">iio:EFBIG</span></code>).</p></li>
+<li><p>A blocking call cannot be interrupted with Ctrl-C. Bound it with the
+timeout of the context or the <code class="docutils literal notranslate"><span class="pre">Timeout</span></code> of the stream.</p></li>
+<li><p>No C pointer leaves the MEX file. Functions of other libraries that take
+an <code class="docutils literal notranslate"><span class="pre">iio_device</span> <span class="pre">*</span></code> or <code class="docutils literal notranslate"><span class="pre">iio_context</span> <span class="pre">*</span></code>, such as <code class="docutils literal notranslate"><span class="pre">ad9361_set_bb_rate</span></code> and
+<code class="docutils literal notranslate"><span class="pre">ad9361_fmcomms5_multichip_sync</span></code> of libad9361, cannot be called with these
+objects; a toolbox port has to do their work through attributes.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">iio_context_set_data</span></code> and the other user-pointer functions, the raw block
+pointers and <code class="docutils literal notranslate"><span class="pre">iio_block_foreach_sample</span></code> have no counterpart (see the class
+reference for what to use).</p></li>
+<li><p>Not built: the <code class="docutils literal notranslate"><span class="pre">usb:</span></code> and <code class="docutils literal notranslate"><span class="pre">serial:</span></code> backends and network scanning (DNS-SD);
+see <code class="docutils literal notranslate"><span class="pre">deps/build-libiio.sh</span></code>.</p></li>
+<li><p>Not tested: the <code class="docutils literal notranslate"><span class="pre">local:</span></code> and <code class="docutils literal notranslate"><span class="pre">ip:</span></code> backends and real
+hardware; DMABUF success paths and a successful <code class="docutils literal notranslate"><span class="pre">disable_cpu_access</span></code>; a
+block queued after <code class="docutils literal notranslate"><span class="pre">cancel</span></code> on a backend that uses libiio’s enqueue worker;
+<code class="docutils literal notranslate"><span class="pre">cancel</span></code> from another thread; a dequeue that timed out on libiio’s generic
+block path; Ctrl-C during a blocking call; a race at process exit between
+libiio’s exit handler and other MATLAB threads beyond the ten exit checks
+CI runs; a libiio v0 (<code class="docutils literal notranslate"><span class="pre">libiio.so.0</span></code>) already loaded into the MATLAB process
+by another toolbox; <code class="docutils literal notranslate"><span class="pre">parfor</span></code> workers; a block longer than the <code class="docutils literal notranslate"><span class="pre">emu:</span></code> data
+file; scan results of real backends.</p></li>
+</ul>
+</section>
+<section id="testing">
+<h2>Testing<a class="headerlink" href="#testing" title="Link to this heading"></a></h2>
+<p>Five gates. The first four need no MATLAB licence. G1 and G4 run in every
+build; G2 and G3 need a MATLAB installation and the build above with
+<code class="docutils literal notranslate"><span class="pre">IIO_CONV_BUILD_MATLAB=ON</span></code> (G3 for R2023b as well when
+<code class="docutils literal notranslate"><span class="pre">/usr/local/MATLAB/R2023b</span></code> exists, <code class="docutils literal notranslate"><span class="pre">-DIIO_MLINT_MIN_ROOT=&lt;root&gt;</span></code> names
+another place). They run with</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>ctest --test-dir build -L mex --output-on-failure
+</pre></div>
+</div>
+<div class="table-wrapper colwidths-auto docutils container">
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Gate</p></th>
+<th class="head"><p>What</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>G1</p></td>
+<td><p>the C sources of the MEX file, compiled against a mock of the MATLAB runtime and run with ASan and UBSan on <code class="docutils literal notranslate"><span class="pre">emu:</span></code>, <code class="docutils literal notranslate"><span class="pre">xml:</span></code> and the scripted backend</p></td>
+</tr>
+<tr class="row-odd"><td><p>G2</p></td>
+<td><p>the real MEX file: its exports, that it loads against MATLAB’s <code class="docutils literal notranslate"><span class="pre">libmx</span></code> and <code class="docutils literal notranslate"><span class="pre">libmex</span></code>, and that it has the <code class="docutils literal notranslate"><span class="pre">test_*</span></code> commands exactly when <code class="docutils literal notranslate"><span class="pre">IIO_CONV_MEX_TEST_HOOKS</span></code> is <code class="docutils literal notranslate"><span class="pre">ON</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p>G3</p></td>
+<td><p>MATLAB’s Code Analyzer (<code class="docutils literal notranslate"><span class="pre">matlab/tools/check_mlint.sh</span></code>) on every <code class="docutils literal notranslate"><span class="pre">.m</span></code> file</p></td>
+</tr>
+<tr class="row-odd"><td><p>G4</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">matlab/tools/check_api.py</span></code>: every function of <code class="docutils literal notranslate"><span class="pre">iio.h</span></code> has a row in <code class="docutils literal notranslate"><span class="pre">matlab/api-map.tsv</span></code>, every row a command and a MATLAB member that exist</p></td>
+</tr>
+<tr class="row-even"><td><p>G5</p></td>
+<td><p>the <code class="docutils literal notranslate"><span class="pre">matlab.unittest</span></code> suite in <code class="docutils literal notranslate"><span class="pre">matlab/tests</span></code>, run in MATLAB R2025b and R2023b by the CI job <code class="docutils literal notranslate"><span class="pre">matlab</span></code></p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>G1 needs Python 3, and it is complete only with the ASan/UBSan runtime of the
+compiler and one installed locale with a decimal comma (for example
+<code class="docutils literal notranslate"><span class="pre">sudo</span> <span class="pre">locale-gen</span> <span class="pre">de_DE.UTF-8</span></code>). Without the runtime the tests are built
+unsanitized, and without the locale the numeric-locale checks are left out
+with a notice. <code class="docutils literal notranslate"><span class="pre">-DIIO_CONV_STRICT_TESTS=ON</span></code>, which CI uses, makes each of
+these an error instead (and a compiler warning in the gateway too; a test
+run by hand, not by <code class="docutils literal notranslate"><span class="pre">ctest</span></code>, fails without the locale unless
+<code class="docutils literal notranslate"><span class="pre">IIO_TEST_NO_COMMA_LOCALE=1</span></code> is in the environment).
+<code class="docutils literal notranslate"><span class="pre">-DIIO_CONV_BUILD_MEX_TESTS=OFF</span></code> leaves G1 and G4 out of a build.</p>
+<p>The MATLAB suite needs a MEX file built with the test hooks, because part
+of it runs on the scripted backend. They are off by default; add
+<code class="docutils literal notranslate"><span class="pre">-DIIO_CONV_MEX_TEST_HOOKS=ON</span></code> to the <code class="docutils literal notranslate"><span class="pre">cmake</span></code> line of <a class="reference internal" href="#build">Build</a>:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>cmake -S . -B build -G Ninja -DIIO_CONV_BUILD_MATLAB=ON -DIIO_CONV_MEX_TEST_HOOKS=ON -DMatlab_ROOT_DIR=&lt;root&gt;
+cmake --build build
+</pre></div>
+</div>
+<p>G1 does not depend on the option: the mock build always has the hooks. In
+MATLAB, from the repository root:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>addpath('matlab'); results = runtests('matlab/tests');
+</pre></div>
+</div>
+<p>Each test works on its own copy of the fixture in a temporary directory and
+fails if it leaves a libiio object behind.</p>
+</section>
+<section id="troubleshooting">
+<h2>Troubleshooting<a class="headerlink" href="#troubleshooting" title="Link to this heading"></a></h2>
+<ul class="simple">
+<li><p><strong><code class="docutils literal notranslate"><span class="pre">Invalid</span> <span class="pre">MEX-file</span></code></strong>: the loader did not find a library.
+<code class="docutils literal notranslate"><span class="pre">readelf</span> <span class="pre">-d</span> <span class="pre">matlab/iio_mex.mexa64</span></code> must list <code class="docutils literal notranslate"><span class="pre">libiio.so.1</span></code> as NEEDED and a
+RUNPATH that ends in <code class="docutils literal notranslate"><span class="pre">&lt;repo&gt;/deps/install/lib</span></code>. The path is absolute: after
+moving the repository, or when <code class="docutils literal notranslate"><span class="pre">deps/install</span></code> was removed, build again. The
+system’s libiio (v0) is never used.</p></li>
+<li><p><strong>Rebuilding while MATLAB has the MEX file loaded</strong>: MATLAB keeps the
+loaded MEX file while iio objects exist, and <code class="docutils literal notranslate"><span class="pre">clear</span> <span class="pre">mex</span></code> alone does not
+unload it. Call <code class="docutils literal notranslate"><span class="pre">iio.internal.shutdown()</span></code>, then <code class="docutils literal notranslate"><span class="pre">clear</span> <span class="pre">mex</span></code>, then build.</p></li>
+<li><p><strong><code class="docutils literal notranslate"><span class="pre">iio:EBADF</span></code> from an object that looks fine</strong>: its context was destroyed
+(<code class="docutils literal notranslate"><span class="pre">delete(ctx)</span></code>, <code class="docutils literal notranslate"><span class="pre">iio.internal.shutdown()</span></code>), or the stream was closed.</p></li>
+<li><p><strong><code class="docutils literal notranslate"><span class="pre">iio:ENOSYS</span></code> for a <code class="docutils literal notranslate"><span class="pre">test_*</span></code> command, or the test suite fails at once</strong>:
+the MEX file was built without <code class="docutils literal notranslate"><span class="pre">-DIIO_CONV_MEX_TEST_HOOKS=ON</span></code>, the default
+(see <a class="reference internal" href="#testing">Testing</a>).</p></li>
+<li><p><strong>What did the MEX file do?</strong> With <code class="docutils literal notranslate"><span class="pre">IIO_MEX_TRACE=&lt;file&gt;</span></code> in the environment
+before its first call, the MEX file appends one line per command and result
+to that file, for the whole session. Every build has this.</p></li>
+<li><p><strong>A receive frame on <code class="docutils literal notranslate"><span class="pre">emu:</span></code> holds values that are not in the data file</strong>:
+the frame is longer than the file; see <a class="reference internal" href="#fast-path">Fast path</a>.</p></li>
+</ul>
+</section>
+</section>
+
+
+          </div>
+              <div class="related">
+                &nbsp;
+    <a href="index.html" title="Previous document (Alt+Shift+LeftArrow)" class="prev">libiio-conv</a>
+    <a href="benchmarks.html" title="Next document (Alt+Shift+RightArrow)" class="next">Benchmarks</a>
+              </div>
+          
+        </div>
+      </div>
+  </div>
+
+  <label id="cancel-area-show-toc" for="input-show-toc"></label>
+  <label id="cancel-area-show-localtoc" for="input-show-localtoc"></label>
+    <footer>
+      &#169;2026, libiio-conv contributors
+      
+      |
+      Made with <a href="https://www.sphinx-doc.org/">Sphinx</a>
+      &amp; <a href="https://github.com/analogdevicesinc/doctools">Doctools</a>
+      
+    </footer>
+  </body>
+</html>
