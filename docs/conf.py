@@ -5,7 +5,8 @@ project = "libiio-conv"
 author = "libiio-conv contributors"
 copyright = "2026, libiio-conv contributors"
 
-extensions = ["myst_parser"]
+# githubpages writes .nojekyll, without which Pages does not serve _static/
+extensions = ["myst_parser", "sphinx.ext.githubpages"]
 source_suffix = {".md": "markdown"}
 root_doc = "index"
 

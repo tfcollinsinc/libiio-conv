@@ -16,7 +16,8 @@ on:
 
 concurrency:
   group: docs-${{ github.ref }}
-  cancel-in-progress: true
+  # Never cut a gh-pages push short; superseded pull request builds may go
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 permissions:
   contents: read
@@ -33,8 +34,27 @@ jobs:
           cache: pip
           cache-dependency-path: docs/requirements.txt
       - run: python -m pip install -r docs/requirements.txt
-      - run: python -m sphinx -W -b html docs docs/_build/html
+      - run: python -m sphinx -W -b html -d docs/_build/doctrees docs docs/_build/html
       - uses: actions/upload-artifact@v4
         with:
           name: docs-html
           path: docs/_build/html
+
+  deploy:
+    name: Publish to GitHub Pages
+    needs: html
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: docs-html
+          path: html
+      - uses: peaceiris/actions-gh-pages@v4
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_dir: html
+          publish_branch: gh-pages
+          force_orphan: true
