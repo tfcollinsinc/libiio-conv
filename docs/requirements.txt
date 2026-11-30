@@ -1,2 +1,4 @@
 sphinx==9.1.0
 myst-parser==5.0.0
+sphinxcontrib-mermaid
+https://github.com/analogdevicesinc/doctools/releases/download/latest/adi-doctools.tar.gz
