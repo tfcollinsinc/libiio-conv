@@ -53,34 +53,45 @@ jobs:
         run: |
           cmake -S . -B build -G Ninja -DIIO_CONV_STRICT_TESTS=ON
           cmake --build build
-          ctest --test-dir build --output-on-failure
+          ctest --test-dir build --parallel $(nproc) --output-on-failure
 
       - name: Build and test with sanitizers
         run: |
           cmake -S . -B build-asan -G Ninja -DIIO_CONV_SANITIZE=ON -DIIO_CONV_STRICT_TESTS=ON
           cmake --build build-asan
-          ctest --test-dir build-asan --output-on-failure
+          ctest --test-dir build-asan --parallel $(nproc) --output-on-failure
 
-      - name: Test with each backend forced
+      - name: Test with each backend forced (dispatch coverage)
         run: |
-          for be in scalar sse41 avx2 avx512 neon; do
-            echo "::group::IIO_CONV_FORCE=$be"
-            IIO_CONV_FORCE=$be ctest --test-dir build --output-on-failure
+          # On x86: test supported backends + one unsupported (neon) for scalar fallback
+          # On ARM: test supported backends + one unsupported (sse41) for scalar fallback
+          if [ "${{ runner.arch }}" = "X64" ]; then
+            backends="scalar sse41 avx2 avx512 neon"
+          else
+            backends="scalar neon sse41"
+          fi
+          for be in $backends; do
+            echo "::group::IIO_CONV_FORCE=$be (excluding test_backends)"
+            IIO_CONV_FORCE=$be ctest --test-dir build -E '^test_backends$' --parallel $(nproc) --output-on-failure
             echo "::endgroup::"
           done
+          # Run test_backends once without forced backend (it tests each backend explicitly)
+          echo "::group::test_backends (explicit backend enumeration)"
+          ctest --test-dir build -R '^test_backends$' --parallel $(nproc) --output-on-failure
+          echo "::endgroup::"
 
       - name: Build and test with FMA available (x86-64-v3)
         if: runner.arch == 'X64'
         run: |
           cmake -S . -B build-fma -G Ninja -DCMAKE_C_FLAGS=-march=x86-64-v3 -DIIO_CONV_SANITIZE=ON -DIIO_CONV_STRICT_TESTS=ON
           cmake --build build-fma
-          ctest --test-dir build-fma --output-on-failure
+          ctest --test-dir build-fma --parallel $(nproc) --output-on-failure
 
       - name: Release build, tests and a short benchmark
         run: |
           cmake -S . -B build-rel -G Ninja -DCMAKE_BUILD_TYPE=Release -DIIO_CONV_BUILD_BENCH=ON -DIIO_CONV_STRICT_TESTS=ON
           cmake --build build-rel
-          ctest --test-dir build-rel --output-on-failure
+          ctest --test-dir build-rel --parallel $(nproc) --output-on-failure
           build-rel/bench/bench_conv -n 12 tests/resources/conv_test.xml
 
       - name: Hardware timing checker self-test (no hardware)
@@ -143,7 +154,7 @@ jobs:
           cmake --build build-mex
 
       - name: Gateway checks without MATLAB (G1 to G4)
-        run: ctest --test-dir build-mex -L mex --output-on-failure
+        run: ctest --test-dir build-mex -L mex --parallel $(nproc) --output-on-failure
 
       # The MEX file as it is handed out: the build of matlab/README.md with its default options
       # (IIO_CONV_MEX_TEST_HOOKS is not given) has no test_* commands and no fake backend.
@@ -159,7 +170,7 @@ jobs:
           cmake --build build-mex-dist --target iio_mex mex_loadcheck
           test -f build-mex-dist/out/iio_mex.mexa64
           ctest --test-dir build-mex-dist -R '^(mex_test_hooks|mex_exports|mex_loadcheck)$' \
-            --no-tests=error --output-on-failure | tee build-mex-dist/ctest.log
+            --parallel $(nproc) --no-tests=error --output-on-failure | tee build-mex-dist/ctest.log
           grep -q '100% tests passed, 0 tests failed out of 3' build-mex-dist/ctest.log
           if strings build-mex-dist/out/iio_mex.mexa64 | grep -q -E 'test_create_fake|test_fake_'; then
             echo "the test commands are in the MEX file"; exit 1

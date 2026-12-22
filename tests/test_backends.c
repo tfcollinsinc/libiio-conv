@@ -67,6 +67,8 @@ static void compare_case(const char *be, const struct gen_case *g)
 		return;
 	}
 
+	/* Allocate guarded buffers for this case with the logical length exactly flush
+	 * against the guard page, so OOB accesses fault regardless of data length */
 	src = guard_alloc(src_len);
 	h_ref = guard_alloc(host_len);
 	h_be = guard_alloc(host_len);
@@ -93,13 +95,15 @@ static void compare_case(const char *be, const struct gen_case *g)
 		describe(be, "write", g);
 	}
 
+	iio_conv_destroy(ref);
+	iio_conv_destroy(c);
+
+	/* Free guarded buffers */
 	guard_free(src, src_len);
 	guard_free(h_ref, host_len);
 	guard_free(h_be, host_len);
 	guard_free(s_ref, src_len);
 	guard_free(s_be, src_len);
-	iio_conv_destroy(ref);
-	iio_conv_destroy(c);
 }
 
 /* Explicit sweep over one storage length */
@@ -267,7 +271,6 @@ int main(void)
 			compare_case(be, &g);
 		}
 	}
-
 	printf("%u backend(s) tested\n", tested);
 	TEST_MAIN_RETURN();
 }

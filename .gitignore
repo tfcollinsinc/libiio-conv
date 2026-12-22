@@ -6,3 +6,5 @@ matlab/*.mexa64
 docs/_build/
 bench/hw-stream/rxbench
 __pycache__/
+.claude/
+.gemini/
