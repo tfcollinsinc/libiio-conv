@@ -197,14 +197,19 @@ jobs:
           startup-options: -logfile test-results/matlab.log
 
       - name: Process exit with libiio loaded (10 runs for stability check)
-        env:
-          IIO_CONV_MEX_CMD: "addpath('matlab'); c = iio.Context(['emu:' fullfile(pwd, 'tests', 'resources', 'iio_fixture.xml')]); a = c.find_attr('hw_model'); disp(a.read()); p = matlab.io.xml.dom.Parser; exit"
-        run: |
-          for i in {1..10}; do
-            echo "::group::Process exit check run $i of 10"
-            matlab -batch "$IIO_CONV_MEX_CMD"
-            echo "::endgroup::"
-          done
+        uses: matlab-actions/run-command@v2
+        with:
+          command: |
+            for i = 1:10
+              fprintf('Process exit check run %d of 10\n', i)
+              addpath('matlab')
+              c = iio.Context(['emu:' fullfile(pwd, 'tests', 'resources', 'iio_fixture.xml')])
+              a = c.find_attr('hw_model')
+              disp(a.read())
+              p = matlab.io.xml.dom.Parser
+              clear c a p
+            end
+            exit
 
       - name: No crash dump after the exit checks
         run: |
