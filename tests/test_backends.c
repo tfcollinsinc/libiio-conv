@@ -50,8 +50,39 @@ static void describe(const char *be, const char *what, const struct gen_case *g)
 			g->ch[0].byte_offset);
 }
 
+/* Reusable buffer pool for guard-protected allocations, amortizing syscall cost */
+struct guard_pool {
+	uint8_t *src, *h_ref, *h_be, *s_ref, *s_be;
+	size_t max_src_len, max_host_len;
+};
+
+static struct guard_pool *guard_pool_alloc(size_t max_src, size_t max_host)
+{
+	struct guard_pool *p = malloc(sizeof(*p));
+	if (!p)
+		abort();
+	p->max_src_len = max_src;
+	p->max_host_len = max_host;
+	p->src = guard_alloc(max_src);
+	p->h_ref = guard_alloc(max_host);
+	p->h_be = guard_alloc(max_host);
+	p->s_ref = guard_alloc(max_src);
+	p->s_be = guard_alloc(max_src);
+	return p;
+}
+
+static void guard_pool_free(struct guard_pool *p)
+{
+	guard_free(p->src, p->max_src_len);
+	guard_free(p->h_ref, p->max_host_len);
+	guard_free(p->h_be, p->max_host_len);
+	guard_free(p->s_ref, p->max_src_len);
+	guard_free(p->s_be, p->max_src_len);
+	free(p);
+}
+
 /* Returns the backend's converter for inspection by the caller (or NULL) */
-static void compare_case(const char *be, const struct gen_case *g)
+static void compare_case(const char *be, const struct gen_case *g, struct guard_pool *pool)
 {
 	struct iio_conv *ref = NULL, *c = NULL;
 	size_t src_len = g->step * g->nb_samples, host_len = gen_host_bytes(g);
@@ -67,11 +98,14 @@ static void compare_case(const char *be, const struct gen_case *g)
 		return;
 	}
 
-	src = guard_alloc(src_len);
-	h_ref = guard_alloc(host_len);
-	h_be = guard_alloc(host_len);
-	s_ref = guard_alloc(src_len);
-	s_be = guard_alloc(src_len);
+	/* Use pre-allocated pool buffers, reusing guard pages across all cases */
+	CHECK(src_len <= pool->max_src_len);
+	CHECK(host_len <= pool->max_host_len);
+	src = pool->src;
+	h_ref = pool->h_ref;
+	h_be = pool->h_be;
+	s_ref = pool->s_ref;
+	s_be = pool->s_be;
 
 	gen_fill(&rng, src, src_len);
 	memset(h_ref, 0x3C, host_len);
@@ -93,11 +127,6 @@ static void compare_case(const char *be, const struct gen_case *g)
 		describe(be, "write", g);
 	}
 
-	guard_free(src, src_len);
-	guard_free(h_ref, host_len);
-	guard_free(h_be, host_len);
-	guard_free(s_ref, src_len);
-	guard_free(s_be, src_len);
 	iio_conv_destroy(ref);
 	iio_conv_destroy(c);
 }
@@ -105,7 +134,7 @@ static void compare_case(const char *be, const struct gen_case *g)
 /* Explicit sweep over one storage length */
 static void sweep(const char *be, unsigned int length, const unsigned int *bits_list,
 		unsigned int nb_bits, const enum iio_conv_type *types, unsigned int nb_types,
-		size_t max_n)
+		size_t max_n, struct guard_pool *pool)
 {
 	static const unsigned int shifts[] = { 0, 2, 4 };
 	static const size_t steps[] = { 1, 2, 4, 8, 16 };
@@ -156,7 +185,7 @@ static void sweep(const char *be, unsigned int length, const unsigned int *bits_
 
 		for (n = 0; n <= max_n; n++) {
 			g.nb_samples = n;
-			compare_case(be, &g);
+			compare_case(be, &g, pool);
 		}
 	}
 }
@@ -208,8 +237,15 @@ int main(void)
 	struct iio_conv_chan one = { .length = 16, .bits = 16 };
 	struct iio_conv_spec spec = { .type = IIO_CONV_I16 };
 	unsigned int b, iter, tested = 0;
+	struct guard_pool *pool;
 
 	CHECK(iio_conv_create_raw_backend("nonsense", &one, 1, 2, &spec, &c) == -ENOTSUP);
+
+	/* Pre-allocate reusable guard buffers for all backends.
+	 * Max src_len: 16 * 150 (step * max_nb_samples) = 2400 bytes.
+	 * Max host_len: 32 bytes/sample * 150 samples = 4800 bytes (worst case F64 complex).
+	 * Add overhead for alignment and guard pages. */
+	pool = guard_pool_alloc(16 * 150, 32 * 150);
 
 	for (b = 0; b < 4; b++) {
 		const char *be = names[b];
@@ -256,18 +292,19 @@ int main(void)
 			CHECK(has_pair_rd(be, 32, true, IIO_CONV_I32));
 		}
 
-		sweep(be, 16, bits16, 3, types16, 3, 130);
-		sweep(be, 8, bits8, 3, types16, 3, 70);
-		sweep(be, 32, bits32, 3, types32, 3, 70);
+		sweep(be, 16, bits16, 3, types16, 3, 130, pool);
+		sweep(be, 8, bits8, 3, types16, 3, 70, pool);
+		sweep(be, 32, bits32, 3, types32, 3, 70, pool);
 
 		for (iter = 0; iter < 5000; iter++) {
 			struct gen_case g;
 
 			gen_random_case(&rng, &g, iter & 1 ? 70 : 20, 150);
-			compare_case(be, &g);
+			compare_case(be, &g, pool);
 		}
 	}
 
+	guard_pool_free(pool);
 	printf("%u backend(s) tested\n", tested);
 	TEST_MAIN_RETURN();
 }
